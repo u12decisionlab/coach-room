@@ -508,7 +508,7 @@ function fitTemplate(tg){const bl=((S.draft&&S.draft._g==='U8')?TEMPLATE8:TEMPLA
   bl.forEach(b=>b.min=Math.max(5,Math.round(b.min*tg/base/5)*5));let diff=tg-bl.reduce((s,b)=>s+b.min,0);
   const g=bl.find(b=>b.name==='ゲーム')||bl[bl.length-1];g.min=Math.max(5,g.min+diff);return bl}
 function addDrillTo(dr,bi,idx){const b=S.draft.blocks[bi];if(!b)return;
-  const it={id:uid(),d:dr.id,name:dr.name,min:Math.min(10,Math.max(5,(+b.min||10)-inner(b)))||10,note:''};
+  const it={id:uid(),d:dr.id,name:dr.name,min:/^w-/.test(dr.id)?1:dr.cat==='アップ・体幹'?3:(Math.min(10,Math.max(5,(+b.min||10)-inner(b)))||10),note:''};
   if(idx==null||idx>b.items.length)idx=b.items.length;b.items.splice(idx,0,it);changed();toast(`「${dr.name}」を${b.name}へ`)}
 $('#main').addEventListener('click',e=>{
   const go=e.target.closest('[data-go]');if(go&&(S.tab==='home'||S.tab==='cal')){goDate(go.dataset.go);return}
