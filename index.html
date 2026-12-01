@@ -404,7 +404,7 @@ function render(){
   $$('nav.tabs button').forEach(b=>{if(b.dataset.tab===S.tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   ({home:renderHome,plan:renderPlan,cal:renderCal,drills:renderDrills,grow:renderGrow})[S.tab]();
 }
-$('nav.tabs').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;S.tab=t.dataset.tab;if(S.tab==='plan'&&!S.dirty){S.cur=S.cur||ymd(new Date());takeDraft()}render();scrollTo(0,0)});
+$('nav.tabs').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;S.tab=t.dataset.tab;if(S.tab==='plan'&&!S.dirty&&!S.saving){S.cur=S.cur||ymd(new Date());takeDraft()}render();scrollTo(0,0)});
 const LV={A:['基礎','#8b9197'],B:['反応・条件','#e0a11b'],C:['判断','#1f9d6b']};
 const JCATS=['1対1OF','1対1DF','少人数OF','少人数DF','判断・トランジション'];
 const lvOf=x=>x&&(LV[x.lv]?x.lv:JCATS.includes(x.cat)?'C':'A');
@@ -535,7 +535,8 @@ $('#main').addEventListener('input',e=>{
   else if(t.dataset.imin){const [i,j]=t.dataset.imin.split('-').map(Number);d.blocks[i].items[j].min=Math.max(0,Math.min(120,+t.value||0))}
   else return; changed(false);
 });
-function goDate(s){if(S.dirty){clearTimeout(S.timer);save()}S.cur=s;S.month=null;takeDraft();S.tab='plan';render();scrollTo(0,0)}
+async function settle(){clearTimeout(S.timer);while(S.saving)await new Promise(r=>setTimeout(r,150));if(S.dirty)await save()}
+async function goDate(s){if(!(S.draft&&S.draft.date===s&&(S.dirty||S.saving))){if(S.dirty||S.saving)await settle();S.cur=s;takeDraft()}S.month=null;S.tab='plan';render();scrollTo(0,0)}
 function blockMenu(i){const d=S.draft,b=d.blocks[i];
   sheet(`<div class="sh-h"><h2>${esc(b.name)}</h2><button class="ib" data-x aria-label="閉じる">×</button></div><div class="pick">${i>0?'<button data-bm="up">↑ 上へ移動</button>':''}${i<d.blocks.length-1?'<button data-bm="down">↓ 下へ移動</button>':''}<button data-bm="dup">複製する</button><button data-bm="del" style="color:var(--ball)">この枠を消す（中のドリルも外れます）</button></div>`,
   el=>el.addEventListener('click',e=>{const m=e.target.closest('[data-bm]');if(!m)return;closeSheet();const k=m.dataset.bm;
