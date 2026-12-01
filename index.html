@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#123e31">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="COACH ROOM">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="robots" content="noindex">
+<title>COACH ROOM</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 体育館のベンチで片手で使う道具。静かで、迷わず、少し誇らしい。
+   IDEA: 練習の時間割をスコアボードのように見せ、ドリルのカードを枠に差し込む作戦ボード。
+   PICTURE: 深いコートグリーンのスコアボード（時刻・時間配分の色帯）。枠ごとに色、カードは棚から枠へ。
+   COLOUR/TYPE: コートグリーン×ボールのオレンジ×砂色。Zen Kaku Gothic New＋数字はBarlow Condensed。
+   LAYOUT: スマホは下にタブ、ドリル棚は引き出し。PCは左に枠、右に棚。 */
+:root{color-scheme:light dark;
+--bg:light-dark(#efe9df,#0d1311);--card:light-dark(#fffdf8,#17211d);--card2:light-dark(#f6f1e8,#1d2924);
+--ink:light-dark(#15191a,#eef0ea);--mute:light-dark(#696d66,#9aa39c);--line:light-dark(#ddd4c6,#2b3832);
+--paint:light-dark(#123e31,#1d5a45);--paint2:light-dark(#1a5442,#24705a);--ball:#ff6a2b;--chalk:#f4efe3;
+--sh:0 1px 0 light-dark(#0000000d,#0000),0 8px 18px -14px #0005;--r:14px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:500 16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--ball);outline-offset:2px}
+.hide{display:none!important}
+.num{font-family:"Barlow Condensed",sans-serif;font-weight:800;letter-spacing:.01em;font-variant-numeric:tabular-nums}
+/* top bar */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 6px) max(3vw,12px) 6px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.brand{flex:none;white-space:nowrap;display:flex;align-items:center;gap:9px;font:800 20px/1 "Barlow Condensed",sans-serif;letter-spacing:.04em}
+.brand b{color:var(--ball)}
+.sync{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--mute);padding:5px 10px;border-radius:99px;background:var(--card);white-space:nowrap;min-width:0;overflow:hidden}.sync span{overflow:hidden;text-overflow:ellipsis}.sync i{flex:none}
+.sync i{width:7px;height:7px;border-radius:50%;background:#2fa36b}
+.sync.warn i{background:var(--ball)}.sync.busy i{background:#e3a008}
+.ib{width:38px;height:38px;border-radius:50%;border:0;background:var(--card);display:grid;place-items:center;flex:none;box-shadow:var(--sh)}
+main{padding:4px max(3vw,12px) calc(100px + env(safe-area-inset-bottom));max-width:1240px;margin:0 auto}
+/* bottom tabs */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav.tabs button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 0;font-size:11px;font-weight:700;color:var(--mute);border-radius:12px}
+nav.tabs svg{width:22px;height:22px}
+nav.tabs button[aria-current=page]{color:var(--paint);background:color-mix(in srgb,var(--paint) 10%,transparent)}
+:root[data-theme=dark] nav.tabs button[aria-current=page]{color:#7fd8b2}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) nav.tabs button[aria-current=page]{color:#7fd8b2}}
+@media(min-width:960px){nav.tabs{left:50%;right:auto;transform:translateX(-50%);bottom:14px;width:560px;border-radius:20px;border:1px solid var(--line);box-shadow:var(--sh);padding:6px}main{padding-bottom:120px}}
+h1{font:900 clamp(22px,5.4vw,36px)/1.15 "Zen Kaku Gothic New";margin:0;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:18px;margin:0;font-weight:900}
+.eyebrow{font-size:13px;font-weight:700;color:var(--mute)}
+.sub{color:var(--mute);font-size:14px;margin:4px 0 0}
+.card{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);padding:14px}
+.stack{display:flex;flex-direction:column;gap:10px}
+.btn{min-height:46px;padding:0 18px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);font-weight:900;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.ball{background:var(--ball);color:#fff}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.danger{background:transparent;color:var(--ball);box-shadow:inset 0 0 0 1.5px var(--ball)}
+.btn.sm{min-height:38px;padding:0 14px;font-size:14px;border-radius:10px}
+input[type=text],input[type=password],input[type=number],input[type=time],textarea,select{width:100%;font-size:16px;padding:9px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card)}
+textarea{min-height:64px;resize:vertical}
+label.f{display:block;font-weight:700;font-size:12px;margin:10px 0 4px;color:var(--mute)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:none;flex:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:38px;padding:0 14px;border-radius:99px;border:0;background:var(--card2);font-weight:700;font-size:14px;display:inline-flex;align-items:center;gap:7px}
+.chip i{width:10px;height:10px;border-radius:3px;background:var(--c)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.note{font-size:13px;color:var(--mute)}
+/* scoreboard */
+.board{position:relative;overflow:hidden;background:var(--paint);color:var(--chalk);border-radius:18px;padding:14px 16px;box-shadow:0 18px 40px -22px #123e31cc}
+.board svg.court{position:absolute;right:-60px;top:-40px;width:300px;height:300px;opacity:.16;pointer-events:none}
+.board .row{display:flex;justify-content:space-between;align-items:center;gap:10px;position:relative}
+.board .date{font-weight:700;font-size:14px;opacity:.85}
+.board .time{font-size:clamp(54px,16vw,96px);line-height:.9;margin:6px 0 0}
+.board .time small{font-size:.38em;opacity:.8;margin-left:6px}
+.board .theme{font-size:18px;font-weight:900;margin:6px 0 0;position:relative}
+.board .theme.empty{opacity:.7;font-weight:700}
+.bar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:#ffffff22;margin-top:10px}
+.bar i{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:8px;font-size:12px;opacity:.9}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend span::before{content:"";width:8px;height:8px;border-radius:2px;background:var(--c)}
+.board .cta{margin-top:12px;width:100%;min-height:42px;background:var(--chalk);color:var(--paint)}
+.goal{border-left:6px solid var(--ball)}
+.goal .t{font-size:18px;font-weight:900;margin:2px 0}
+.list{display:flex;flex-direction:column;gap:8px}
+.lrow{display:grid;grid-template-columns:66px minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border-radius:12px;padding:9px 12px;border:0;text-align:left;width:100%;box-shadow:var(--sh)}
+.lrow .d{font-size:24px;line-height:.9}
+.lrow .d small{display:block;font:700 11px "Zen Kaku Gothic New";color:var(--mute);margin-top:3px}
+.lrow .mbar{display:flex;height:6px;border-radius:3px;overflow:hidden;margin-top:6px;background:var(--card2)}
+.lrow .m{font-size:22px}
+/* plan editor */
+.plan{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+@media(min-width:960px){.plan{grid-template-columns:minmax(0,1fr) 370px;align-items:start}}
+.dhead{display:flex;align-items:center;gap:8px}
+.dhead .mid{flex:1;text-align:center}
+.dhead .mid .num{font-size:28px;line-height:1}
+.timebox{display:grid;grid-template-columns:1fr auto 1fr auto;gap:6px;align-items:center;margin-top:6px}
+.timebox input{text-align:center;font-family:"Barlow Condensed";font-weight:800;font-size:19px;padding:4px}
+.meter{display:flex;justify-content:space-between;align-items:baseline;margin-top:4px;font-size:12px;color:var(--mute)}
+.meter b{font-size:24px;color:var(--ink)}
+.meter.over b{color:var(--ball)}
+.blocks{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.blk{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);overflow:hidden;position:relative}
+.blk::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--c)}
+.bh{display:flex;align-items:center;gap:6px;padding:6px 6px 0 16px}
+.bh input{border:0;background:transparent;font-weight:900;font-size:17px;padding:2px 0;flex:1}
+.mins{display:flex;align-items:center;background:var(--card2);border-radius:99px;flex:none}
+.mins button{width:34px;height:34px;border:0;background:none;font-size:18px;font-weight:900}
+.mins span{min-width:34px;text-align:center;font-size:19px}
+.more{width:36px;height:36px;border:0;background:none;font-size:20px;color:var(--mute);flex:none}
+.fill{height:3px;margin:2px 14px 0 16px;background:var(--card2);border-radius:4px;overflow:hidden}
+.fill i{display:block;height:100%;background:var(--c)}
+.fill.over i{background:var(--ball)}
+.fillt{font-size:12px;color:var(--mute);padding:2px 14px 0 16px}
+.drop{padding:6px 8px 8px 14px;min-height:46px;display:flex;flex-direction:column;gap:5px;transition:background .15s}
+.drop.on{background:color-mix(in srgb,var(--c) 12%,transparent)}
+.hint{border:2px dashed var(--line);border-radius:10px;padding:7px;text-align:center;color:var(--mute);font-size:14px}
+.drop.on .hint{border-color:var(--c);color:var(--ink)}
+.it{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:4px;align-items:center;background:var(--card2);border-radius:10px;padding:3px 4px 3px 0}
+.grip{width:28px;height:36px;display:grid;place-items:center;color:var(--mute);touch-action:none;cursor:grab;border:0;background:none;font-size:17px}
+.it .nm{font-weight:700;line-height:1.3}
+.it .nt{font-size:12px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.it .r{display:flex;align-items:center;gap:2px}
+.it input.mn{width:46px;padding:4px 3px;text-align:right;font-size:16px}
+.it .x{width:30px;height:36px;border:0;background:none;color:var(--mute);font-size:17px}
+.ph{height:6px;border-radius:6px;background:var(--c,var(--ball))}
+.startbox{background:var(--card);border-radius:var(--r);padding:14px;box-shadow:var(--sh);margin-top:10px;border:2px dashed var(--line)}
+.review{border-top:6px solid var(--paint)}
+/* tray */
+.tray{background:var(--card);border-radius:var(--r);box-shadow:var(--sh);display:flex;flex-direction:column}
+@media(min-width:960px){.tray{position:sticky;top:76px;max-height:calc(100vh - 190px)}}
+@media(max-width:959px){
+ .tray{position:fixed;left:0;right:0;bottom:calc(56px + env(safe-area-inset-bottom));z-index:30;border-radius:18px 18px 0 0;height:46px;overflow:hidden;transition:height .25s;box-shadow:0 -10px 28px -14px #0007}
+ .tray.open{height:min(50vh,440px)}
+ body.dragging .tray.open{height:46px}
+}
+.tray-h{display:flex;align-items:center;gap:8px;padding:9px 14px;border:0;background:none;width:100%;text-align:left;flex:none}
+.tray-h h2{flex:1;font-size:16px}
+.tray-h .cnt{font-size:13px;color:var(--mute)}
+.tray-body{display:flex;flex-direction:column;min-height:0;flex:1;padding:0 12px 12px}.tray-body>*{flex:none}.tray-body>.tray-list{flex:1}
+.tray-list{overflow-y:auto;display:flex;flex-direction:column;gap:5px;padding:4px 2px;flex:1;min-height:0}
+.dc{flex:none;display:grid;grid-template-columns:minmax(0,1fr) 42px;align-items:center;background:var(--card2);border-radius:12px;position:relative;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.dc::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--c)}
+.dc .b{padding:6px 4px 6px 12px;border:0;background:none;text-align:left}
+.dc .nm{font-weight:700;line-height:1.3}
+.dc .pp{font-size:12px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.dc.press{transform:scale(.97);opacity:.7}
+.dragghost{position:fixed;z-index:100;pointer-events:none;background:var(--card);border-left:6px solid var(--c);border-radius:12px;padding:9px 14px;font-weight:900;box-shadow:0 16px 32px -8px #0008;transform:translate(-50%,-75%) rotate(-2deg);max-width:70vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trash{display:none;margin:0 12px 10px;padding:10px;border:2px dashed var(--ball);border-radius:12px;color:var(--ball);text-align:center;font-weight:700;flex:none}
+body.dragitem .trash{display:block}
+.trash.on{background:color-mix(in srgb,var(--ball) 15%,transparent)}
+/* calendar */
+.calh{display:flex;align-items:center;gap:8px;margin:6px 0 12px}
+label.f.stg{display:flex;align-items:center;gap:6px}label.f.stg i{width:10px;height:10px;border-radius:3px}
+.abl{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}.abl span{font-size:11px;font-weight:700;background:var(--card2);border-radius:6px;padding:2px 6px}.abl span b{margin-left:3px;color:var(--ball)}.abl span.z{opacity:.45;font-weight:500;text-decoration:line-through}
+.road{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;text-align:left;border:0;background:var(--card);border-radius:12px;padding:8px 10px;box-shadow:var(--sh)}
+.road .rn{font-size:22px;color:var(--mute)}.road .st{color:var(--ball);font-size:11px;margin-left:6px;letter-spacing:-1px}.road .note{font-size:12px;line-height:1.4;margin-top:1px}
+.road .ru{text-align:right;line-height:1.05}.road .ru b{font-size:22px;display:block}.road .ru small{display:block;font-size:10px;color:var(--mute)}
+.flow{padding:10px 12px}.flow p{margin:4px 0 0;font-weight:700;line-height:1.6}.flow ul{margin:4px 0 6px;padding-left:1.2em;line-height:1.6}.flow .note{font-weight:400;font-size:11.5px}
+.nextl{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}.nextl div{display:grid;grid-template-columns:6.4em minmax(0,1fr);gap:8px;background:var(--card2);border-radius:10px;padding:7px 10px;font-size:13px;line-height:1.45}
+.nextl div.on{background:var(--paint);color:var(--chalk)}.nextl b i{font-style:normal;font-size:10px;background:var(--ball);color:#fff;border-radius:4px;padding:1px 4px;margin-left:4px}
+.lv{display:inline-block;font:700 10.5px/1 "Zen Kaku Gothic New",sans-serif;color:#fff;background:var(--l);border-radius:5px;padding:3px 5px;margin-right:5px;vertical-align:1px;white-space:nowrap}
+.lvbar{display:flex;height:6px;border-radius:3px;overflow:hidden;margin-top:6px;gap:2px}
+.lvt{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;font-size:11.5px;color:var(--mute);margin-top:3px}
+.lvt span::before{content:"";display:inline-block;width:8px;height:8px;border-radius:2px;background:var(--l);margin-right:4px}
+.lvt b{margin-left:auto;color:var(--ink);font-size:13px}
+.blk.now{outline:3px solid var(--ball);outline-offset:1px}
+.nowtag{background:var(--ball);color:#fff;font-weight:900;font-size:12px;padding:3px 16px}
+.it.skip{opacity:.5}.it.skip .nm{text-decoration:line-through}
+.nowline{position:relative;margin:8px 0 0;background:#ffffff1f;border-radius:10px;padding:7px 10px;font-weight:700}
+.nowline b{background:var(--ball);color:#fff;border-radius:6px;padding:1px 7px;margin-right:8px;font-size:12px}.nowline span{opacity:.75;margin-left:8px;font-weight:500}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--card2);border-radius:12px;padding:3px;gap:3px}
+.seg button{border:0;background:none;border-radius:9px;min-height:38px;font-weight:700;color:var(--mute)}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);box-shadow:var(--sh)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.stats div{background:var(--paint);color:var(--chalk);border-radius:12px;padding:8px 10px;display:flex;align-items:baseline;gap:4px}
+.stats b{font-size:26px;line-height:1}.stats span{font-size:11px;opacity:.8}
+.rsec{margin:18px 0 6px;font-size:17px}
+.recs{display:flex;flex-direction:column;gap:6px}
+.rec{display:block;width:100%;text-align:left;border:0;background:var(--card);border-radius:12px;padding:9px 12px;box-shadow:var(--sh)}
+.rec .rh{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:8px;align-items:baseline}
+.rec .rd{font-size:22px;line-height:1}.rec .rt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rec .rm{font-size:18px}.rec .rm small{font-size:11px;color:var(--mute)}
+.rec .rb{margin-top:6px;display:flex;flex-direction:column;gap:2px;font-size:12.5px;line-height:1.45}
+.rec .rb div{display:grid;grid-template-columns:4px 7.2em minmax(0,1fr);gap:6px;align-items:start}
+.rec .rb i{height:1.2em;border-radius:2px;margin-top:.15em}.rec .rb .bn{font-weight:700;color:var(--mute)}
+.rec .rv{margin:6px 0 0;font-size:12.5px;line-height:1.5;background:var(--card2);border-radius:8px;padding:5px 8px}
+.rec .rv span{font-weight:700;color:var(--ball);margin-right:6px}
+.rec .rb.g8{margin-top:6px;padding-top:6px;border-top:1px dashed var(--line)}.rec.cancel{opacity:.55;box-shadow:none;background:var(--card2)}
+.dates{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin:8px 0 2px}.dates .chip{min-height:30px;padding:0 10px}
+.calh h1{flex:1}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.wd{text-align:center;font-size:12px;color:var(--mute);padding:4px 0;font-weight:700}
+.day{min-height:58px;border-radius:10px;background:var(--card);border:2px solid transparent;padding:6px;text-align:left;display:flex;flex-direction:column;gap:3px}
+.day.out{opacity:.35}
+.day.sched{background:var(--card2)}
+.day.today{border-color:var(--ball)}
+.day.sel{border-color:var(--ink)}
+.day .n{font-size:20px;line-height:1}
+.day .bar2{display:flex;height:7px;border-radius:4px;overflow:hidden;margin-top:auto}
+.day .t{font-size:11px;color:var(--mute);white-space:nowrap}
+.day .dot{width:6px;height:6px;border-radius:50%;border:1.5px solid var(--mute);margin-top:auto}
+/* drills */
+.search{position:relative;margin:8px 0 6px}
+.search input{padding-left:42px;border-radius:14px}
+.search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--mute)}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:8px;margin-top:8px}
+.dcard{background:var(--card);border-radius:12px;padding:10px 14px;border:0;text-align:left;box-shadow:var(--sh);position:relative;overflow:hidden}
+.dcard::before{content:"";position:absolute;left:0;top:0;right:0;height:5px;background:var(--c)}
+.dcard .k{font-size:12px;font-weight:700;color:var(--mute)}
+.dcard .nm{font-weight:900;font-size:16px;margin:1px 0 2px}
+.dcard p{margin:0;font-size:14px;color:var(--mute)}
+.dcard .u{margin-top:4px;font-size:12px;font-weight:700;color:var(--paint)}
+/* growth plan */
+.gcard .lv{display:inline-block;font-size:12px;font-weight:900;color:#fff;background:var(--c);border-radius:6px;padding:2px 8px}
+.gcard input.t{font-size:19px;font-weight:900;border:0;padding:6px 0;background:transparent;border-bottom:1.5px solid var(--line);border-radius:0}
+.sched{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:6px}
+.wk{background:var(--card2);border-radius:12px;padding:6px 10px;display:grid;grid-template-columns:28px 46px minmax(0,1fr) auto;gap:8px;align-items:center;min-height:50px}
+.wk.on{background:var(--card);box-shadow:inset 0 0 0 2px var(--paint)}
+.wk .top2{display:flex;justify-content:space-between;align-items:center}
+.wk .top2 b{font-size:20px}
+.wk .tt{display:grid;grid-template-columns:1fr auto 1fr;gap:4px;align-items:center}
+.wk input[type=time]{padding:4px;text-align:center;font-family:"Barlow Condensed";font-weight:800;font-size:16px}
+.sw{appearance:none;width:44px;height:26px;border-radius:99px;background:var(--line);position:relative;cursor:pointer;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .2s}
+.sw:checked{background:var(--paint)}.sw:checked::after{left:21px}
+/* login */
+.login{min-height:100vh;background:var(--paint);color:var(--chalk);display:flex;flex-direction:column;justify-content:center;padding:32px max(6vw,22px);position:relative;overflow:hidden}
+.login svg.court{position:absolute;right:-120px;bottom:-80px;width:520px;opacity:.14}
+.login .big{font:800 clamp(64px,18vw,120px)/.86 "Barlow Condensed",sans-serif;letter-spacing:.01em;margin:0}
+.login .big b{color:var(--ball)}
+.login form{max-width:420px;margin-top:26px;position:relative}
+.login label.f{color:#f4efe3bb}
+.login input{background:#ffffff14;border-color:#ffffff33;color:var(--chalk)}
+.err{color:#ffb08f;font-weight:700;font-size:14px;min-height:22px;margin-top:8px}
+/* sheet */
+.scrim{position:fixed;inset:0;background:#0008;z-index:60;display:flex;align-items:flex-end;justify-content:center}
+@media(min-width:700px){.scrim{align-items:center}}
+.sheet{background:var(--bg);width:min(100%,640px);max-height:88vh;overflow-y:auto;border-radius:22px 22px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom))}
+@media(min-width:700px){.sheet{border-radius:22px}}
+.sh-h{display:flex;align-items:flex-start;gap:10px;margin-bottom:8px}
+.sh-h h2{flex:1;font-size:22px;line-height:1.25}
+.sec{margin-top:14px}
+.sec h3{font-size:12px;color:var(--mute);margin:0 0 2px}
+.sec p,.sec ul{margin:0}.sec ul{padding-left:1.2em}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+.pick{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.pick button{min-height:50px;border-radius:12px;border:0;background:var(--card);display:flex;align-items:center;gap:10px;padding:0 14px;font-weight:700;text-align:left;box-shadow:var(--sh)}
+.pick button i{width:12px;height:12px;border-radius:3px;background:var(--c);flex:none}
+.toast{position:fixed;left:50%;top:calc(58px + env(safe-area-inset-top));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-weight:700;z-index:90;font-size:14px;max-width:92vw}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+@media(min-width:960px){.grid2{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="court" viewBox="0 0 300 300"><g fill="none" stroke="currentColor" stroke-width="3"><rect x="20" y="20" width="260" height="260" rx="4"/><circle cx="150" cy="150" r="46"/><path d="M20 150h260"/><path d="M100 20v80h100V20"/><path d="M60 20c0 90 180 90 180 0"/><path d="M100 280v-80h100v80"/><path d="M60 280c0-90 180-90 180 0"/></g></symbol>
+</defs></svg>
+
+<div id="login" class="login hide">
+  <svg class="court" style="color:#f4efe3"><use href="#court"/></svg>
+  <p class="big">COACH<br>ROOM<b>.</b></p>
+  <p style="margin:12px 0 0;opacity:.85">練習に、意味を。チームの合言葉で入ります。</p>
+  <form id="lf">
+    <label class="f" for="lp">合言葉</label>
+    <input id="lp" type="password" autocomplete="current-password" required>
+    <label class="f" for="ln">あなたの呼び名（だれが変更したかの表示に使います）</label>
+    <input id="ln" type="text" maxlength="20" placeholder="例：ひで" required>
+    <div class="err" id="lerr"></div>
+    <button class="btn ball" style="width:100%;margin-top:6px" id="lbtn">入室する</button>
+  </form>
+</div>
+
+<div id="app" class="hide">
+<div class="top">
+  <div class="brand"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="#ff6a2b"/><path d="M2 15h26M15 2v26M6 5c6 5 6 15 0 20M24 5c-6 5-6 15 0 20" stroke="#15191a" stroke-width="1.6" fill="none"/></svg><span>COACH ROOM<b>.</b></span></div>
+  <span class="sync" id="sync"><i></i><span>保存済み</span></span>
+  <button class="ib" id="menu" aria-label="設定"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6a7 7 0 0 0 0 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></svg></button>
+</div>
+<main id="main"></main>
+<nav class="tabs" aria-label="画面の切り替え">
+  <button data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>今日</button>
+  <button data-tab="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>練習</button>
+  <button data-tab="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>カレンダー</button>
+  <button data-tab="drills"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M6 5c4 4 4 10 0 14M18 5c-4 4-4 10 0 14"/></svg>ドリル</button>
+  <button data-tab="grow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h16M7 16l4-5 3 3 5-7"/></svg>育成</button>
+</nav>
+</div>
+<div id="layer"></div>
+
+<script>
+{
+/* ===== 設定 ===== */
+const API_URL = 'https://script.google.com/macros/s/AKfycbySMknBwoPvwJqPdDUekPM-loCQyF23xb-srgSYLjVrApPb-wpo28CsJ--BGkN2Ruf0/exec';   // Apps Script のウェブアプリURL
+const isLocal = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const API = (isLocal && new URLSearchParams(location.search).get('api')) || API_URL;
+
+const BLOCKS = [
+  {name:'アップ',c:'#e8a317',min:15},{name:'ハンドリング',c:'#ff6a2b',min:15},{name:'シューティング',c:'#d8365f',min:15},
+  {name:'パス',c:'#2b7de9',min:10},{name:'対人',c:'#7a4fe0',min:20},{name:'少人数',c:'#17a589',min:15},
+  {name:'ゲーム',c:'#3b4a44',min:20},{name:'クールダウン',c:'#8fa3a6',min:5},
+  {name:'コーディネーション',c:'#e8a317',min:10},{name:'スキル＋判断',c:'#ff6a2b',min:25},{name:'1対1・少人数',c:'#7a4fe0',min:25},{name:'ふりかえり',c:'#8fa3a6',min:5},
+  {name:'あそび',c:'#f08a24',min:15},{name:'ボール慣れ',c:'#ff6a2b',min:15},{name:'うごきづくり',c:'#17a589',min:10}];
+const CATS = ['あそび','アップ・体幹','コーディネーション','身体操作','ハンドリング','ドリブル','シュート','パス','1対1OF','1対1DF','少人数OF','少人数DF','リバウンド','判断・トランジション'];
+const CAT2BLK = {'あそび':'あそび','アップ・体幹':'アップ','コーディネーション':'アップ','身体操作':'アップ','ハンドリング':'ハンドリング','ドリブル':'ハンドリング','シュート':'シューティング','パス':'パス','1対1OF':'対人','1対1DF':'対人','リバウンド':'対人','少人数OF':'少人数','少人数DF':'少人数','判断・トランジション':'ゲーム'};
+const TEMPLATE = ['アップ','ハンドリング','シューティング','対人','ゲーム','クールダウン'];
+const TEMPLATE8 = ['あそび','うごきづくり','ボール慣れ','あそび','ゲーム'];
+const WD = ['日','月','火','水','木','金','土'];
+const blkColor = n => (BLOCKS.find(b=>b.name===n)||{c:'#b38b59'}).c;
+const catColor = c => blkColor(CAT2BLK[c]||'');
+
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-3);
+const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const fmtDate=s=>{const d=parse(s);return `${d.getMonth()+1}月${d.getDate()}日（${WD[d.getDay()]}）`};
+const toMin=t=>{if(!/^\d\d:\d\d$/.test(t||''))return 0;const [h,m]=t.split(':').map(Number);return h*60+m};
+const span=(a,b)=>Math.max(0,toMin(b)-toMin(a));
+const DEF_STD=[{"id": "st-01", "level": "基礎", "area": "シュート", "name": "レイアップ（左右）", "how": "ゴール下へ助走して左右それぞれ打つ", "target": "左右それぞれ10本中7本以上", "drill": "", "note": "ボードを使ってよい。ステップ（1・2）が正しいことも確認", "draft": true}, {"id": "st-02", "level": "基礎", "area": "シュート", "name": "近距離スポットシュート", "how": "ペイント内の5か所から各2本", "target": "10本中6本以上", "drill": "8-4-1", "note": "届く距離で、バランスを崩さず打てているか", "draft": true}, {"id": "st-03", "level": "基礎", "area": "ハンドリング", "name": "1分ドリル（8種ドリブル）", "how": "8種目を順に、ミスで最初からではなくその場から続ける", "target": "60秒以内に全種目", "drill": "s-5205", "note": "左右どちらの手でも行う", "draft": true}, {"id": "st-04", "level": "基礎", "area": "ハンドリング", "name": "90秒ハンドリング", "how": "決められた順のボール回しを続ける", "target": "90秒以内に1周（上級は2周）", "drill": "s-3579", "note": "", "draft": true}, {"id": "st-05", "level": "基礎", "area": "ドリブル", "name": "顔を上げたドリブル運び", "how": "サイドライン間を往復しながら、コーチが出す指の数を答える", "target": "往復でミス1回以内・指の数を8割正解", "drill": "8-3-1", "note": "ボールを見ずに前を見られるか", "draft": true}, {"id": "st-06", "level": "基礎", "area": "パス", "name": "パス＆キャッチ", "how": "4〜5m離れて胸パス・バウンズパスを交互に", "target": "10本中8本以上、相手の胸の高さへ", "drill": "", "note": "受ける側は手を出して構えられているか", "draft": true}, {"id": "st-07", "level": "基礎", "area": "ストップ", "name": "ジャンプストップ／ストライドストップ", "how": "走ってパスを受け、トラベリングなく止まる", "target": "10回中8回以上", "drill": "", "note": "止まった後にピボットまでできると良い", "draft": true}, {"id": "st-08", "level": "基礎", "area": "コンタクト", "name": "大人の当たりに負けない", "how": "コーチが正面から軽く当たる中を、姿勢を保って前へ進む（ボールなし→あり）", "target": "5回連続で姿勢を崩さない", "drill": "s-5751", "note": "強さは段階的に。安全第一", "draft": true}, {"id": "st-09", "level": "基礎", "area": "コンタクト", "name": "ボールを体で守る", "how": "床のボールをコーチや上級生から体で守る", "target": "5秒間守り切る（3回中2回）", "drill": "s-5683", "note": "手で押さない", "draft": true}, {"id": "st-10", "level": "基礎", "area": "守り", "name": "スライドとリカバリー", "how": "ゲート守備1対1で、相手のドリブルについていく", "target": "5回中3回、ゲートを通させない", "drill": "8-7-1", "note": "抜かれても追い続けるか", "draft": true}, {"id": "st-11", "level": "基礎", "area": "体の使い方", "name": "安全な着地", "how": "ジャンプして両足で静かに着地し、すぐ動く", "target": "膝が内側に入らない・音が小さい", "drill": "8-2-3", "note": "けが予防のため全員必須", "draft": true}, {"id": "st-12", "level": "基礎", "area": "ルール", "name": "基本ルールの理解", "how": "トラベリング・ダブルドリブル・ファウルを自分で説明できる", "target": "コーチの質問に答えられる", "drill": "", "note": "審判目線で確認", "draft": true}, {"id": "st-13", "level": "基礎", "area": "見る・選ぶ", "name": "周りを見ながら動ける", "how": "鬼ごっこ・しっぽ取り・ミラーゲームの中で見る", "target": "足元やボールだけを見続けず、相手と空いた場所を見て動けている", "drill": "", "note": "数ではなく観察で見る（コーディネーション指導マニュアル 6-7）", "draft": true}, {"id": "st-14", "level": "基礎", "area": "見る・選ぶ", "name": "合図や相手の変化で動きを変えられる", "how": "色コーン反応・前後左右ラン・ストップ・ミラーゲームで見る", "target": "合図や相手が変わったとき、止まらずに動きを切り替えられる", "drill": "", "note": "先読みで動いていないかも見る", "draft": true}, {"id": "st-15", "level": "基礎", "area": "見る・選ぶ", "name": "失敗のあと自分でやり方を変えられる", "how": "1対1や少人数ゲームで、同じ失敗の次のプレーを見る", "target": "同じ失敗を繰り返さず、次のプレーで何か1つ変えている", "drill": "", "note": "挑戦しての失敗は責めない（ミス・失敗・チャレンジを分ける）", "draft": true}];
+const DEF_SCHED={0:{on:true,start:'13:00',end:'16:00'},3:{on:true,start:'17:30',end:'19:00'},5:{on:true,start:'17:30',end:'19:00'},6:{on:true,start:'09:00',end:'12:00'}};
+
+const S={pass:ls.get('cr.pass')||'',by:ls.get('cr.by')||'',drills:[],plans:{},config:{rev:0,goals:{},schedule:{}},
+  tab:'home',cur:ymd(new Date()),month:null,draft:null,dirty:false,saving:false,timer:null,cdirty:false,ctimer:null,
+  q:'',cat:'',sort:'',tq:'',tcat:'',trayOpen:false};
+const sched=dow=>{const s=S.config.schedule||{};return s[dow]||(Object.keys(s).length?{on:false}:DEF_SCHED[dow]||{on:false})};
+
+/* ===== 通信 ===== */
+async function api(action,data={}){
+  if(!API) throw {error:'no_api'};
+  const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({pass:S.pass,by:S.by,action,...data})});
+  const j=await r.json(); if(!j.ok&&j.error!=='conflict') throw j; return j;
+}
+function sync(st,t){const p=$('#sync');p.className='sync '+(st||'');p.lastChild.textContent=t}
+const isTyping=()=>{const a=document.activeElement;return a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&$('#main').contains(a)};
+async function loadAll(silent){
+  try{
+    const j=await api('load');
+    S.drills=j.drills.sort((a,b)=>(CATS.indexOf(a.cat)-CATS.indexOf(b.cat))||String(a.id).localeCompare(b.id,'ja',{numeric:true}));
+    S.plans={};j.plans.forEach(p=>S.plans[p.date]=p);
+    if(!S.cdirty) S.config=Object.assign({goals:{},schedule:{}},j.config||{});
+    if(!S.dirty&&!S.saving) takeDraft();
+    if(!silent||!isTyping()) render();
+    if(!S.dirty&&!S.cdirty) sync('','保存済み');
+    ls.set('cr.cache',JSON.stringify({drills:S.drills,plans:S.plans,config:S.config,t:Date.now()}));S.offline=false;
+    return true;
+  }catch(e){ if(e&&e.error==='bad_pass'){logout('合言葉が違います');return false} S.offline=true;sync('warn',S.drills.length?'圏外・端末の内容':'接続できません');return false }
+}
+const GRP={U12:'U12グループ',U8:'U9グループ'};
+const g8has=p=>!!(p&&p.g8&&p.g8.blocks&&p.g8.blocks.length);
+const allBlocks=p=>[...(p.blocks||[]),...(g8has(p)?p.g8.blocks:[])];
+function swapGrp(d){const o=d.g8||{title:'',start:d.start,end:d.end,blocks:[]};d.g8={title:d.title,start:d.start,end:d.end,blocks:d.blocks};d.title=o.title||'';d.start=o.start||'';d.end=o.end||'';d.blocks=o.blocks||[];d._g=d._g==='U8'?'U12':'U8'}
+function norm(d){const o=JSON.parse(JSON.stringify(d));if(o._g==='U8')swapGrp(o);delete o._g;if(o.g8&&!o.g8.blocks.length&&!o.g8.title)delete o.g8;return o}
+function takeDraft(){
+  const p=S.plans[S.cur], s=sched(parse(S.cur).getDay());
+  S.draft=p?JSON.parse(JSON.stringify(p)):{date:S.cur,title:'',start:s.on?s.start:'',end:s.on?s.end:'',blocks:[],memo:'',review:{},status:'',rev:0};
+  S.draft.review=S.draft.review||{};S.draft._g='U12';if(S.grp==='U8')swapGrp(S.draft);
+}
+
+/* ===== 保存 ===== */
+const keep=()=>ls.set('cr.pending',JSON.stringify(S.draft));
+function changed(rr=true){S.dirty=true;keep();sync('busy','未保存');clearTimeout(S.timer);S.timer=setTimeout(save,1200);if(rr)renderPlan();else updateMeters()}
+const isEmpty=d=>!d.blocks.length&&!g8has(d)&&!(d.g8&&d.g8.title)&&!d.title&&!d.memo&&!Object.values(d.review||{}).some(Boolean);
+async function save(){
+  if(S.saving){clearTimeout(S.timer);S.timer=setTimeout(save,800);return}
+  const d=S.draft;if(!d)return;S.saving=true;S.dirty=false;sync('busy','保存中…');
+  try{let j;
+    if(isEmpty(d)){ if(d.rev){j=await api('deletePlan',{date:d.date,baseRev:d.rev});if(j.ok){delete S.plans[d.date];d.rev=0}} else j={ok:true} }
+    else{ j=await api('savePlan',{plan:norm(d),baseRev:d.rev||0}); if(j.ok){d.rev=j.rev;d.by=S.by;S.plans[d.date]=norm(d)} }
+    if(j.error==='conflict'){S.saving=false;return conflict(j.current)}
+    ls.del('cr.pending');ls.set('cr.cache',JSON.stringify({drills:S.drills,plans:S.plans,config:S.config,t:Date.now()}));
+    sync('','保存済み '+new Date().toTimeString().slice(0,5));
+  }catch(e){S.dirty=true;keep();sync('warn','圏外・端末に保存');clearTimeout(S.timer);S.timer=setTimeout(save,5000)}
+  S.saving=false; if(S.dirty){clearTimeout(S.timer);S.timer=setTimeout(save,800)}
+}
+function conflict(cur){
+  sync('warn','ほかのコーチと重なりました');
+  sheet(`<div class="sh-h"><h2>ほかのコーチが先に更新しました</h2></div><p>${esc(fmtDate(S.draft.date))}の練習を、${esc(cur&&cur.by||'ほかのコーチ')}さんが先に保存しています。どちらを残しますか？</p>
+  <div class="acts"><button class="btn" data-c="theirs">相手の内容を読み込む</button><button class="btn ghost" data-c="mine">自分の内容で上書き</button></div>`,
+  el=>el.addEventListener('click',e=>{const c=e.target.dataset.c;if(!c)return;closeSheet();
+    if(c==='theirs'){if(cur)S.plans[cur.date]=cur;else delete S.plans[S.draft.date];S.dirty=false;takeDraft();render();sync('','読み込みました')}
+    else{S.draft.rev=cur?cur.rev:0;S.dirty=true;save()}}),false);
+}
+function cchanged(){S.cdirty=true;sync('busy','未保存');clearTimeout(S.ctimer);S.ctimer=setTimeout(saveConfig,1200)}
+async function saveConfig(){
+  S.cdirty=false;sync('busy','保存中…');
+  try{const j=await api('saveConfig',{config:S.config,baseRev:S.config.rev||0});
+    if(j.error==='conflict'){S.config=Object.assign({goals:{},schedule:{}},j.current);render();sync('warn','ほかのコーチの変更を読み込みました');return}
+    S.config.rev=j.rev;sync('','保存済み '+new Date().toTimeString().slice(0,5));
+  }catch(e){S.cdirty=true;sync('warn','保存できません（再試行します）');clearTimeout(S.ctimer);S.ctimer=setTimeout(saveConfig,5000)}
+}
+
+/* ===== 画面切替 ===== */
+function render(){
+  $$('nav.tabs button').forEach(b=>{if(b.dataset.tab===S.tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  ({home:renderHome,plan:renderPlan,cal:renderCal,drills:renderDrills,grow:renderGrow})[S.tab]();
+}
+$('nav.tabs').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;S.tab=t.dataset.tab;if(S.tab==='plan'&&!S.dirty){S.cur=S.cur||ymd(new Date());takeDraft()}render();scrollTo(0,0)});
+const LV={A:['基礎','#8b9197'],B:['反応・条件','#e0a11b'],C:['判断','#1f9d6b']};
+const JCATS=['1対1OF','1対1DF','少人数OF','少人数DF','判断・トランジション'];
+const lvOf=x=>x&&(LV[x.lv]?x.lv:JCATS.includes(x.cat)?'C':'A');
+const lvTag=x=>{const l=lvOf(x);return `<span class="lv" style="--l:${LV[l][1]}">${LV[l][0]}</span>`};
+function lvMix(d){const m={A:0,B:0,C:0};for(const b of d.blocks)for(const it of b.items){if(it.skip)continue;const dr=S.drills.find(x=>x.id===it.d);if(dr)m[lvOf(dr)]+=(+it.min||0)}return m}
+function lvBar(d){const m=lvMix(d),t=m.A+m.B+m.C;if(!t)return '';return `<div class="lvbar" title="ドリルの中身">${['C','B','A'].map(k=>m[k]?`<i style="flex:${m[k]};background:${LV[k][1]}"></i>`:'').join('')}</div><div class="lvt">${['C','B','A'].map(k=>`<span style="--l:${LV[k][1]}">${LV[k][0]} ${m[k]}分</span>`).join('')}<b>判断 ${Math.round(m.C/t*100)}%</b></div>`}
+const ABIL=['定位','反応','リズム','バランス','変換','識別','連結'];
+const CAT_ABIL={'アップ・体幹':['バランス','連結'],'身体操作':['定位','バランス','連結'],'ハンドリング':['識別','リズム','定位'],'ドリブル':['識別','リズム','定位'],'パス':['定位','反応','識別'],'シュート':['識別','連結','バランス'],'1対1OF':['定位','変換','リズム'],'1対1DF':['反応','定位','変換','バランス'],'少人数DF':['反応','定位','変換','バランス'],'リバウンド':['定位','反応','バランス'],'少人数OF':['定位','反応','変換','識別'],'判断・トランジション':['反応','定位','連結','変換']};
+const abilOf=x=>x?(x.abil&&x.abil.length?x.abil:(CAT_ABIL[x.cat]||[])):[];
+function abilRow(d){const m={};ABIL.forEach(a=>m[a]=0);let n=0;for(const b of d.blocks)for(const it of b.items){if(it.skip)continue;const dr=S.drills.find(x=>x.id===it.d);if(!dr)continue;n++;abilOf(dr).forEach(a=>{if(a in m)m[a]++})}
+  if(!n)return '';return `<div class="abl" title="今日のメニューが触れる7能力">${ABIL.map(a=>`<span class="${m[a]?'':'z'}">${a}<b>${m[a]||''}</b></span>`).join('')}</div>`}
+const total=d=>d.blocks.reduce((s,b)=>s+(+b.min||0),0);
+const inner=b=>b.items.reduce((s,i)=>s+(i.skip?0:(+i.min||0)),0);
+const barHTML=d=>d.blocks.map(b=>`<i style="flex:${Math.max(+b.min||0,1)};background:${blkColor(b.name)}"></i>`).join('');
+
+/* ===== 今日 ===== */
+function nextPractice(from){
+  for(let k=0;k<21;k++){const x=parse(from);x.setDate(x.getDate()+k);const s=ymd(x);if(S.plans[s]||sched(x.getDay()).on)return s}
+  return null;
+}
+function renderHome(){
+  const today=ymd(new Date()), p=S.plans[today], s=sched(new Date().getDay()), on=p||s.on;
+  const start=p&&p.start||s.start||'', end=p&&p.end||s.end||'';
+  const nxt=on?null:nextPractice(ymd(new Date(Date.now()+864e5)));
+  const g=S.config.goals||{};
+  const up=Object.keys(S.plans).filter(k=>k>today).sort().slice(0,5);
+  $('#main').innerHTML=`<div class="grid2"><section class="stack">
+  <div class="board"><svg class="court" style="color:#f4efe3"><use href="#court"/></svg>
+    <div class="row"><span class="date">${esc(fmtDate(today))}</span><span class="date">${on?'練習日':'練習なし'}</span></div>
+    ${on?`<div class="time num">${esc(start||'--:--')}<small>– ${esc(end||'--:--')}・${span(start,end)||'--'}分</small></div>
+      <p class="theme ${p&&p.title?'':'empty'}">${esc(p&&p.title||'今日のテーマは未設定')}</p>${(()=>{if(!p)return '';const k=nowIdx(p);if(k<0)return '';const nx=p.blocks[k+1];return `<p class="nowline"><b>いま</b>${esc(p.blocks[k].name)}（あと${nowLeft(p,k)}分）${nx?`<span>→ 次 ${esc(nx.name)}</span>`:''}</p>`})()}
+      ${p&&p.blocks.length?`<div class="bar">${barHTML(p)}</div><div class="legend">${p.blocks.map(b=>`<span style="--c:${blkColor(b.name)}">${esc(b.name)} ${+b.min||0}分</span>`).join('')}</div>`:''}
+      ${g8has(p)?`<p class="nowline" style="font-weight:500"><b style="background:#7a5cff">U9</b>${esc(p.g8.title||'U9グループのメニューあり')}（${p.g8.blocks.reduce((a,b)=>a+(+b.min||0),0)}分）</p>`:''}<button class="btn cta" data-go="${today}">${p&&p.blocks.length?'今日の練習を開く':'今日の練習を組む'} →</button>`
+    :`<div class="time num" style="font-size:clamp(44px,12vw,72px)">OFF</div><p class="theme empty">${nxt?`次の練習は ${esc(fmtDate(nxt))}`:'予定された練習はありません'}</p>
+      ${nxt?`<button class="btn cta" data-go="${nxt}">次の練習を組む →</button>`:''}`}
+  </div>
+  <div class="card goal"><div class="eyebrow">今週、育てたいこと</div><div class="t">${esc(g.week&&g.week.title||'まだ決めていません')}</div>${g.week&&g.week.note?`<p class="sub">${esc(g.week.note)}</p>`:g.week&&g.week.title?'':'<p class="sub">育成タブで今週の目標を決めると、ここに出ます。</p>'}</div>
+  ${g.month&&(g.month.s1||g.month.s2||g.month.s3)?`<div class="card" style="padding:10px 14px"><div class="eyebrow">今月の選手像${g.month.title?'：'+esc(g.month.title):''}</div><div class="nextl" style="margin:6px 0 0">${STG.filter(([f])=>g.month[f]).map(([f,n,c])=>`<div style="grid-template-columns:5.2em minmax(0,1fr)"><b style="color:${c}">${n}</b><span>${esc(g.month[f])}</span></div>`).join('')}</div></div>`:''}
+  </section><section class="stack">
+  <h2>これからの練習</h2>
+  <div class="list">${up.length?up.map(k=>rowHTML(k)).join(''):'<p class="note">まだ組まれた練習はありません。カレンダーから日付を選んで作れます。</p>'}</div>
+  ${g.month&&g.month.title&&!(g.month.s1||g.month.s2||g.month.s3)?`<div class="card"><div class="eyebrow">今月の目標</div><div style="font-weight:900;font-size:17px;margin-top:2px">${esc(g.month.title)}</div></div>`:''}
+  </section></div>`;
+}
+function rowHTML(k){const p=S.plans[k],d=parse(k);return `<button class="lrow" data-go="${k}"><span class="d num">${d.getMonth()+1}/${d.getDate()}<small>${WD[d.getDay()]}曜 ${esc(p.start||'')}</small></span><span><b>${esc(p.title||'テーマ未設定')}${g8has(p)?' <span class="lv" style="--l:#7a5cff">＋U9</span>':''}</b><span class="mbar">${barHTML(p)}</span></span><span class="m num">${total(p)}<small class="note">分</small></span></button>`}
+
+/* ===== 練習づくり ===== */
+function renderPlan(){
+  if(S.tab!=='plan')return; const d=S.draft,t=total(d),tg=span(d.start,d.end);
+  const past=d.date<=ymd(new Date());
+  $('#main').innerHTML=`<div class="plan"><section>
+   <div class="dhead"><button class="ib" data-act="prev" aria-label="前の日">‹</button><div class="mid"><div class="eyebrow">${WD[parse(d.date).getDay()]}曜日</div><div class="num">${parse(d.date).getMonth()+1}/${parse(d.date).getDate()}</div></div><button class="ib" data-act="next" aria-label="次の日">›</button></div>
+   <div class="seg" role="group" aria-label="学年グループ" style="margin-top:6px">${['U12','U8'].map(k=>`<button data-act="grp" data-v="${k}" aria-pressed="${(d._g||'U12')===k}">${GRP[k]}${(k!==(d._g||'U12')&&d.g8&&d.g8.blocks&&d.g8.blocks.length)?' ●':''}</button>`).join('')}</div>
+   <div class="timebox"><input type="time" id="pst" value="${esc(d.start)}" aria-label="開始"><span class="note">–</span><input type="time" id="pen" value="${esc(d.end)}" aria-label="終了"><span class="note" id="tgt">${tg?tg+'分':''}</span></div>
+   <input type="text" id="ptitle" style="margin-top:10px;font-weight:700" placeholder="今日のテーマ（例：キャッチ前に守備者を見る）" value="${esc(d.title)}">
+   <div class="bar" id="tl" style="background:var(--card2)">${barHTML(d)}</div>
+   <div class="meter ${tg&&t>tg?'over':''}" id="mt"><span>組んだ時間 <b class="num" id="tt">${t}</b> 分</span><span>${tg?`練習時間 ${tg}分${t>tg?'・オーバー':t<tg?`・あと${tg-t}分`:'・ぴったり'}`:''}</span></div>
+   <div id="lvm">${lvBar(d)}${abilRow(d)}</div>
+   ${d.blocks.length?`<div class="blocks">${d.blocks.map((b,i)=>blockHTML(b,i)).join('')}</div>`:startHTML()}
+   <div style="margin-top:16px"><div class="eyebrow" style="margin-bottom:6px">枠を追加</div><div class="chips">${BLOCKS.map(b=>`<button class="chip" data-add="${esc(b.name)}" style="--c:${b.c}"><i></i>${esc(b.name)}</button>`).join('')}<button class="chip" data-add="">＋自由な枠</button></div></div>
+   <label class="f" for="pmemo">メモ（今日の目標・確認方法など）</label><textarea id="pmemo">${esc(d.memo)}</textarea>
+   ${past&&d.blocks.length?`<div class="seg" role="group" aria-label="この日の練習" style="margin-top:14px"><button data-act="st" data-v="" aria-pressed="${d.status!=='cancel'}">実施した</button><button data-act="st" data-v="cancel" aria-pressed="${d.status==='cancel'}">中止になった</button></div><p class="note" style="margin-top:4px">${d.status==='cancel'?'中止の日は記録と使用回数に数えません。':'この日の内容が記録に残り、ドリルの使用回数に数えます。'}</p>`:''}
+   <div class="card review" style="margin-top:16px"><h2>練習後の振り返り</h2><p class="sub">${past?'終わったら3つだけ残しましょう。次の練習づくりに使えます。':'練習が終わったら書き込めます。'}</p>
+    <label class="f" for="rg">できたこと・よかった変化（できた数より、見て・選んで・直せたか）</label><textarea id="rg" data-rv="good">${esc(d.review.good)}</textarea>
+    <label class="f" for="ri">課題（何が起きた？ なぜ起きた？）</label><textarea id="ri" data-rv="issue">${esc(d.review.issue)}</textarea>
+    <label class="f" for="rn">次にやること（どの条件を1つ変える？）</label><textarea id="rn" data-rv="next">${esc(d.review.next)}</textarea>
+    <p class="note" style="margin-top:8px">選手の名前など、個人が分かることは書かないでください。</p></div>
+   <p class="note" style="margin-top:10px">${d.by?`最終更新：${esc(d.by)}`:''}</p>
+   ${d.rev?'<div class="acts"><button class="btn danger sm" data-act="delplan">この日の計画を消す</button></div>':''}
+  </section>${trayHTML()}</div>`;
+  bindTray();
+}
+function startHTML(){
+  const prev=Object.keys(S.plans).filter(k=>k<S.draft.date&&S.plans[k].blocks.length).sort().pop(), tg=span(S.draft.start,S.draft.end), ly=aroundLastYear(S.draft.date).slice(0,3);
+  return `<div class="startbox"><h2>まず大枠を並べましょう</h2><p class="sub">アップ・ハンドリング・対人など、時間の枠を先に作ってからドリルを入れます。</p>
+  <div class="acts"><button class="btn ball" data-act="tpl">基本の枠で始める${tg?`（${tg}分に合わせる）`:''}</button>${S.draft._g==='U8'?'':'<button class="btn ghost" data-act="tpl7">育成の流れで始める</button>'}${prev?`<button class="btn ghost" data-act="copy" data-from="${prev}">${esc(fmtDate(prev))}をコピー</button>`:''}${pastKeys().length?'<button class="btn ghost" data-act="pick">過去の練習から選ぶ</button>':''}</div>
+  ${ly.length?`<div class="eyebrow" style="margin-top:14px">1年前の同じ時期</div><div class="list" style="margin-top:6px">${ly.map(k=>`<button class="lrow" data-act="copy" data-from="${k}"><span class="d num">${parse(k).getMonth()+1}/${parse(k).getDate()}<small>${parse(k).getFullYear()}</small></span><span><b>${esc(S.plans[k].title||'テーマ未設定')}</b><span class="mbar">${barHTML(S.plans[k])}</span></span><span class="note">コピー</span></button>`).join('')}</div>`:''}</div>`;
+}
+const clk=m=>`${pad(Math.floor(m/60)%24)}:${pad(m%60)}`;
+function blockTime(i){const d=S.draft;if(!toMin(d.start))return '';let st=toMin(d.start);for(let k=0;k<i;k++)st+=(+d.blocks[k].min||0);return `${clk(st)}–${clk(st+(+d.blocks[i].min||0))}`}
+function nowIdx(d){if(d.date!==ymd(new Date())||!toMin(d.start))return -1;const n=new Date(),m=n.getHours()*60+n.getMinutes();let st=toMin(d.start);for(let k=0;k<d.blocks.length;k++){const e=st+(+d.blocks[k].min||0);if(m>=st&&m<e)return k;st=e}return -1}
+function nowLeft(d,i){const n=new Date(),m=n.getHours()*60+n.getMinutes();let st=toMin(d.start);for(let k=0;k<=i;k++)st+=(+d.blocks[k].min||0);return st-m}
+function blockHTML(b,i){const c=blkColor(b.name),sum=inner(b),pct=Math.min(100,b.min?sum/b.min*100:0),now=nowIdx(S.draft)===i;
+  return `<div class="blk ${now?'now':''}" style="--c:${c}" data-b="${i}">${now?`<div class="nowtag">いま　あと${nowLeft(S.draft,i)}分</div>`:''}<div class="bh"><input type="text" value="${esc(b.name)}" data-bname="${i}" aria-label="枠の名前">
+   <div class="mins"><button data-m="-5" data-b="${i}" aria-label="5分減らす">−</button><span class="num">${+b.min||0}</span><button data-m="5" data-b="${i}" aria-label="5分増やす">＋</button></div>
+   <button class="more" data-bmenu="${i}" aria-label="枠の操作">⋯</button></div>
+   <div class="fill ${sum>b.min?'over':''}"><i style="width:${pct}%"></i></div><div class="fillt"><span class="num" style="font-size:15px;color:var(--ink)" data-bt="${i}">${blockTime(i)}</span>　ドリル ${sum}分 / 枠 ${+b.min||0}分</div>
+   <div class="drop" data-b="${i}">${b.items.length?b.items.map((it,j)=>itemHTML(it,i,j)).join(''):'<div class="hint">ここにドリルをドラッグ</div>'}</div></div>`}
+function itemHTML(it,i,j){return `<div class="it ${it.skip?'skip':''}" data-b="${i}" data-i="${j}"><button class="grip" data-drag="item" aria-label="つかんで移動">⠿</button>
+  <button style="border:0;background:none;text-align:left;padding:0" data-open="${esc(it.d||'')}" data-b="${i}" data-i="${j}"><div class="nm">${esc(it.name)}</div><div class="nt">${it.skip?'今日はやらなかった・':''}${esc(it.note||'タップでメモ・入れ替え・詳しい内容')}</div></button>
+  <div class="r"><input class="mn" type="number" inputmode="numeric" min="0" max="120" value="${+it.min||0}" data-imin="${i}-${j}" aria-label="分"><span class="note">分</span><button class="x" data-del="${i}-${j}" aria-label="外す">×</button></div></div>`}
+function updateMeters(){const d=S.draft,t=total(d),tg=span(d.start,d.end);const lm=$('#lvm');if(lm)lm.innerHTML=lvBar(d)+abilRow(d);
+  $('#tl').innerHTML=barHTML(d);$('#tt').textContent=t;$('#tgt').textContent=tg?tg+'分':'';
+  const m=$('#mt');m.classList.toggle('over',!!(tg&&t>tg));m.lastElementChild.textContent=tg?`練習時間 ${tg}分${t>tg?'・オーバー':t<tg?`・あと${tg-t}分`:'・ぴったり'}`:'';
+  d.blocks.forEach((b,i)=>{const el=$(`.blk[data-b="${i}"]`);if(!el)return;const sum=inner(b);el.style.setProperty('--c',blkColor(b.name));
+    el.querySelector('.fill').classList.toggle('over',sum>b.min);el.querySelector('.fill i').style.width=Math.min(100,b.min?sum/b.min*100:0)+'%';el.querySelector('.fillt').innerHTML=`<span class="num" style="font-size:15px;color:var(--ink)">${blockTime(i)}</span>　ドリル ${sum}分 / 枠 ${+b.min||0}分`})}
+function newBlock(n){const B=BLOCKS.find(b=>b.name===n);return {id:uid(),name:n||'自由な枠',min:B?B.min:10,items:[]}}
+const FIG7=[[75,[['コーディネーション',8],['スキル＋判断',22],['1対1・少人数',16],['ゲーム',10],['ふりかえり',4]]],[105,[['コーディネーション',10],['スキル＋判断',22],['1対1・少人数',28],['ゲーム',18],['ふりかえり',6]]],[1e9,[['コーディネーション',12],['スキル＋判断',22],['スキル＋判断',22],['1対1・少人数',24],['ゲーム',18],['ふりかえり',8]]]];
+function fig7Template(tg){const t=tg||90,base=FIG7.find(x=>t<x[0])[1],sum=base.reduce((s,b)=>s+b[1],0);const bl=base.map(([n,m])=>{const b=newBlock(n);b.min=Math.max(5,Math.round(m*t/sum/5)*5);return b});const g=bl.find(b=>b.name==='ゲーム');g.min=Math.max(5,g.min+t-bl.reduce((s,b)=>s+b.min,0));return bl}
+function fitTemplate(tg){const bl=((S.draft&&S.draft._g==='U8')?TEMPLATE8:TEMPLATE).map(newBlock);if(!tg)return bl;const base=bl.reduce((s,b)=>s+b.min,0);
+  bl.forEach(b=>b.min=Math.max(5,Math.round(b.min*tg/base/5)*5));let diff=tg-bl.reduce((s,b)=>s+b.min,0);
+  const g=bl.find(b=>b.name==='ゲーム')||bl[bl.length-1];g.min=Math.max(5,g.min+diff);return bl}
+function addDrillTo(dr,bi,idx){const b=S.draft.blocks[bi];if(!b)return;
+  const it={id:uid(),d:dr.id,name:dr.name,min:Math.min(10,Math.max(5,(+b.min||10)-inner(b)))||10,note:''};
+  if(idx==null||idx>b.items.length)idx=b.items.length;b.items.splice(idx,0,it);changed();toast(`「${dr.name}」を${b.name}へ`)}
+$('#main').addEventListener('click',e=>{
+  const go=e.target.closest('[data-go]');if(go&&(S.tab==='home'||S.tab==='cal')){goDate(go.dataset.go);return}
+  if(S.tab!=='plan')return;const t=e.target.closest('button');if(!t)return;const d=S.draft,a=t.dataset.act;
+  if(a==='prev'||a==='next'){const x=parse(d.date);x.setDate(x.getDate()+(a==='next'?1:-1));goDate(ymd(x));return}
+  if(a==='grp'){if(t.dataset.v!==(d._g||'U12')){swapGrp(d);S.grp=d._g;S.tu8=undefined;keep();renderPlan();scrollTo(0,0)}return}
+  if(a==='st'){d.status=t.dataset.v;changed();return}
+  if(a==='pick'){pastPicker();return}
+  if(a==='tpl7'){d.blocks=fig7Template(span(d.start,d.end));changed();return}
+  if(a==='tpl'){d.blocks=fitTemplate(span(d.start,d.end));changed();return}
+  if(a==='copy'){const s0=S.plans[t.dataset.from],src=(d._g==='U8'&&g8has(s0))?s0.g8:s0;d.blocks=JSON.parse(JSON.stringify(src.blocks));d.blocks.forEach(b=>{b.id=uid();b.items.forEach(i=>i.id=uid())});d.title=src.title||'';changed();toast(`${fmtDate(t.dataset.from)}の練習をコピーしました`);return}
+  if(a==='delplan'){confirmBox(`${fmtDate(d.date)}の計画を消しますか？変更履歴には残ります。`,'消す',()=>{d.blocks=[];d.title='';d.memo='';d.review={};changed()});return}
+  if(t.dataset.add!==undefined){d.blocks.push(newBlock(t.dataset.add));changed();setTimeout(()=>{const l=$$('.blk').pop();l&&l.scrollIntoView({behavior:'smooth',block:'center'})},50);return}
+  if(t.dataset.m){const b=d.blocks[t.dataset.b];b.min=Math.max(0,Math.min(180,(+b.min||0)+(+t.dataset.m)));t.parentNode.querySelector('span').textContent=b.min;changed(false);return}
+  if(t.dataset.del){const [i,j]=t.dataset.del.split('-').map(Number);d.blocks[i].items.splice(j,1);changed();return}
+  if(t.dataset.bmenu!==undefined){blockMenu(+t.dataset.bmenu);return}
+  if(t.dataset.open!==undefined){itemSheet(+t.dataset.b,+t.dataset.i)}
+});
+$('#main').addEventListener('input',e=>{
+  if(S.tab!=='plan')return;const t=e.target,d=S.draft;
+  if(t.id==='ptitle')d.title=t.value;else if(t.id==='pmemo')d.memo=t.value;else if(t.id==='pst')d.start=t.value;else if(t.id==='pen')d.end=t.value;
+  else if(t.dataset.rv)d.review[t.dataset.rv]=t.value;
+  else if(t.dataset.bname!==undefined)d.blocks[t.dataset.bname].name=t.value;
+  else if(t.dataset.imin){const [i,j]=t.dataset.imin.split('-').map(Number);d.blocks[i].items[j].min=Math.max(0,Math.min(120,+t.value||0))}
+  else return; changed(false);
+});
+function goDate(s){if(S.dirty){clearTimeout(S.timer);save()}S.cur=s;S.month=null;takeDraft();S.tab='plan';render();scrollTo(0,0)}
+function blockMenu(i){const d=S.draft,b=d.blocks[i];
+  sheet(`<div class="sh-h"><h2>${esc(b.name)}</h2><button class="ib" data-x aria-label="閉じる">×</button></div><div class="pick">${i>0?'<button data-bm="up">↑ 上へ移動</button>':''}${i<d.blocks.length-1?'<button data-bm="down">↓ 下へ移動</button>':''}<button data-bm="dup">複製する</button><button data-bm="del" style="color:var(--ball)">この枠を消す（中のドリルも外れます）</button></div>`,
+  el=>el.addEventListener('click',e=>{const m=e.target.closest('[data-bm]');if(!m)return;closeSheet();const k=m.dataset.bm;
+    if(k==='up')[d.blocks[i-1],d.blocks[i]]=[d.blocks[i],d.blocks[i-1]];if(k==='down')[d.blocks[i+1],d.blocks[i]]=[d.blocks[i],d.blocks[i+1]];
+    if(k==='dup'){const c=JSON.parse(JSON.stringify(b));c.id=uid();c.items.forEach(x=>x.id=uid());d.blocks.splice(i+1,0,c)}if(k==='del')d.blocks.splice(i,1);changed()}))}
+function itemSheet(i,j){const it=S.draft.blocks[i].items[j],dr=S.drills.find(x=>x.id===it.d);
+  sheet(`<div class="sh-h"><h2>${esc(it.name)}</h2><button class="ib" data-x aria-label="閉じる">×</button></div><label class="f" for="inote">この日のメモ（条件・人数・狙いなど）</label><textarea id="inote">${esc(it.note)}</textarea><div class="acts" style="margin-top:8px"><button class="btn ghost sm" data-ia="swap">別のドリルに入れ替える</button><button class="btn ghost sm" data-ia="skip">${it.skip?'やったことに戻す':'今日はやらなかった'}</button></div>${dr&&dr.judge?`<div class="sec"><h3>条件を1つ足すなら</h3><p>${esc(dr.judge)}</p></div>`:''}<p class="note" style="margin-top:8px">合わない時は1つだけ変える：空間・時間・人数・用具・合図・判断量・速度・ルール。止まる・ぶつかるが増えたら、すぐ戻す。</p>${dr?courtView(dr).replace('data-cplay',`data-cplay="${esc(dr.id)}"`)+drillBody(dr):''}<div class="acts"><button class="btn" data-ok>閉じる</button></div>`,
+  el=>{const ta=$('#inote',el);ta.addEventListener('input',()=>{it.note=ta.value.slice(0,500);S.dirty=true;keep();sync('busy','未保存');clearTimeout(S.timer);S.timer=setTimeout(save,1200)});el.addEventListener('click',e=>{if(e.target.closest('[data-ok]'))closeSheet();itemAct(e,i,j)})},true,()=>renderPlan())}
+
+function itemAct(e,i,j){const b=e.target.closest('[data-ia]');if(!b)return;const it=S.draft.blocks[i].items[j];
+  if(b.dataset.ia==='skip'){it.skip=!it.skip;closeSheet(true);changed();toast(it.skip?'やらなかった印を付けました':'戻しました');return}
+  const cur=S.drills.find(x=>x.id===it.d);let q='',cat=cur?cur.cat:'';
+  const draw=()=>{const l=S.drills.filter(x=>x.id!==it.d&&(!cat||x.cat===cat)&&(!q||[x.name,x.purpose].join(' ').toLowerCase().includes(q))).slice(0,80);return l.length?l.map(x=>`<button class="lrow" data-sw="${esc(x.id)}" style="grid-template-columns:minmax(0,1fr) auto"><span><b>${esc(x.name)}</b><span class="note" style="display:block">${esc(x.purpose||'')}</span></span>${lvTag(x)}</button>`).join(''):'<p class="note">見つかりません。</p>'};
+  sheet(`<div class="sh-h"><h2>入れ替える</h2><button class="ib" data-x aria-label="閉じる">×</button></div><p class="sub">「${esc(it.name)}」の代わり。時間とメモはそのまま残ります。</p><input type="text" id="swq" placeholder="ドリル名・目的で探す"><div class="chips" style="margin-top:6px"><button class="chip" data-sc="${esc(cat)}" aria-pressed="true">${esc(cat||'すべて')}</button><button class="chip" data-sc="" aria-pressed="false">全分類</button></div><div class="list" id="swl" style="margin-top:8px">${draw()}</div>`,
+  el=>{$('#swq',el).addEventListener('input',ev=>{q=ev.target.value.trim().toLowerCase();$('#swl',el).innerHTML=draw()});
+   el.addEventListener('click',ev=>{const c=ev.target.closest('[data-sc]');if(c){cat=c.dataset.sc;$$('[data-sc]',el).forEach(x=>x.setAttribute('aria-pressed',x===c));$('#swl',el).innerHTML=draw();return}
+    const w=ev.target.closest('[data-sw]');if(!w)return;const x=S.drills.find(y=>y.id===w.dataset.sw);it.d=x.id;it.name=x.name;it.skip=false;closeSheet(true);changed();toast(`「${x.name}」に入れ替えました`)})},true,()=>renderPlan())}
+
+/* ===== ドリル棚 ===== */
+const isDone=(k,p)=>k<=ymd(new Date())&&p.status!=='cancel'&&allBlocks(p).some(b=>(b.items||[]).length);
+const pastKeys=()=>Object.keys(S.plans).filter(k=>isDone(k,S.plans[k])).sort().reverse();
+function aroundLastYear(date,w=10){const x=parse(date);x.setFullYear(x.getFullYear()-1);const a=new Date(x),b=new Date(x);a.setDate(a.getDate()-w);b.setDate(b.getDate()+w);const A=ymd(a),B=ymd(b);return pastKeys().filter(k=>k>=A&&k<=B).reverse()}
+function drillDates(id){return pastKeys().filter(k=>allBlocks(S.plans[k]).some(b=>b.items.some(i=>i.d===id&&!i.skip)))}
+function usage(){const u={};for(const [date,p] of Object.entries(S.plans)){if(!isDone(date,p))continue;for(const b of allBlocks(p))for(const it of b.items||[]){if(!it.d||it.skip)continue;const x=u[it.d]||(u[it.d]={n:0,last:''});x.n++;if(date>x.last)x.last=date}}return u}
+const useTxt=x=>x?`使用${x.n}回・最終${parse(x.last).getMonth()+1}/${parse(x.last).getDate()}`:'未使用';
+const tu8=()=>S.tu8===undefined?(S.draft&&S.draft._g==='U8'):S.tu8;
+function trayCards(){const q=S.tq.trim().toLowerCase(),U=usage();
+  const l=S.drills.filter(x=>(!S.tcat||x.cat===S.tcat)&&(!S.tlv||lvOf(x)==='C')&&(!tu8()||x.u8)&&(!q||[x.name,x.purpose,x.cat,x.connect,abilOf(x).join(' ')].join(' ').toLowerCase().includes(q)));
+  if(!S.drills.length)return '<p class="note">ドリルがまだありません。</p>';if(!l.length)return '<p class="note">見つかりません。</p>';
+  return l.map(x=>`<div class="dc" style="--c:${catColor(x.cat)}" data-did="${esc(x.id)}"><button class="b" data-tap="${esc(x.id)}"><div class="nm">${esc(x.name)}</div><div class="pp">${lvTag(x)}${esc(x.purpose||'')}・${esc(useTxt(U[x.id]))}</div></button><button class="grip" data-drag="drill" aria-label="つかんで枠へ">⠿</button></div>`).join('')}
+function trayHTML(){return `<aside class="tray ${S.trayOpen?'open':''}" id="tray"><button class="tray-h" data-tray><h2>ドリル棚</h2><span class="cnt">${S.drills.length}本</span><span aria-hidden="true">${S.trayOpen?'▾':'▴'}</span></button>
+  <div class="trash" id="trash">ここで離すと練習から外す</div><div class="tray-body"><input type="text" id="tq" placeholder="ドリル名・目的で探す" value="${esc(S.tq)}">
+  <div class="chips" style="margin-top:8px"><button class="chip" data-tu8 style="--c:#f08a24" aria-pressed="${!!tu8()}"><i></i>低学年向き</button><button class="chip" data-tlv style="--c:${LV.C[1]}" aria-pressed="${!!S.tlv}"><i></i>判断だけ</button><button class="chip" data-tcat="" aria-pressed="${!S.tcat}">すべて</button>${CATS.map(c=>`<button class="chip" data-tcat="${esc(c)}" style="--c:${catColor(c)}" aria-pressed="${S.tcat===c}"><i></i>${esc(c)}</button>`).join('')}</div>
+  <p class="note" style="margin:2px 0 6px">⠿ をつかんで枠へ（スマホは長押しでも）。タップで入れる枠を選べます。</p><div class="tray-list" id="tlist">${trayCards()}</div></div></aside>`}
+function bindTray(){const tr=$('#tray');if(!tr)return;
+  tr.addEventListener('click',e=>{const h=e.target.closest('[data-tray]');if(h){S.trayOpen=!S.trayOpen;tr.classList.toggle('open',S.trayOpen);h.lastElementChild.textContent=S.trayOpen?'▾':'▴';return}
+    const u8b=e.target.closest('[data-tu8]');if(u8b){S.tu8=!tu8();u8b.setAttribute('aria-pressed',!!S.tu8);$('#tlist').innerHTML=trayCards();return}
+    const lvb=e.target.closest('[data-tlv]');if(lvb){S.tlv=!S.tlv;lvb.setAttribute('aria-pressed',!!S.tlv);$('#tlist').innerHTML=trayCards();return}
+    const c=e.target.closest('[data-tcat]');if(c){S.tcat=c.dataset.tcat;$$('[data-tcat]',tr).forEach(b=>b.setAttribute('aria-pressed',b.dataset.tcat===S.tcat));$('#tlist').innerHTML=trayCards();return}
+    const t=e.target.closest('[data-tap]');if(t&&!justDragged)choose(S.drills.find(x=>x.id===t.dataset.tap))});
+  $('#tq',tr).addEventListener('input',e=>{S.tq=e.target.value;$('#tlist').innerHTML=trayCards()})}
+function choose(dr){if(!dr)return;const d=S.draft,want=CAT2BLK[dr.cat];
+  const order=d.blocks.map((b,i)=>({b,i})).sort((a,b)=>(b.b.name===want)-(a.b.name===want));
+  sheet(`<div class="sh-h"><h2>${esc(dr.name)}</h2><button class="ib" data-x aria-label="閉じる">×</button></div><p class="sub">${esc(fmtDate(d.date))}のどの枠に入れますか？</p>
+   <div class="pick">${order.map(({b,i})=>`<button data-to="${i}" style="--c:${blkColor(b.name)}"><i></i>${esc(b.name)}${b.name===want?'<span class="note">　おすすめ</span>':''}</button>`).join('')}
+   ${!d.blocks.some(b=>b.name===want)&&want?`<button data-new="${esc(want)}" style="--c:${blkColor(want)}"><i></i>「${esc(want)}」の枠を作って入れる</button>`:''}</div>
+   <details class="sec"><summary style="font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center">ドリルの詳しい内容</summary>${drillBody(dr)}</details>`,
+  el=>el.addEventListener('click',e=>{const b=e.target.closest('[data-to],[data-new]');if(!b)return;closeSheet();if(b.dataset.new){d.blocks.push(newBlock(b.dataset.new));addDrillTo(dr,d.blocks.length-1)}else addDrillTo(dr,+b.dataset.to)}))}
+
+/* ===== ドラッグ ===== */
+let drag=null,justDragged=false;
+document.addEventListener('pointerdown',e=>{if(S.tab!=='plan'||e.button>0)return;const grip=e.target.closest('[data-drag]'),card=e.target.closest('.dc');if(!grip&&!card)return;
+  const src=(grip&&grip.dataset.drag==='item')?(()=>{const r=grip.closest('.it');return {kind:'item',b:+r.dataset.b,i:+r.dataset.i,el:r}})():{kind:'drill',id:(grip||card).closest('.dc').dataset.did,el:(grip||card).closest('.dc')};
+  const imm=!!grip||e.pointerType==='mouse';drag={src,x0:e.clientX,y0:e.clientY,x:e.clientX,y:e.clientY,on:false,id:e.pointerId,timer:null};
+  if(grip)e.preventDefault();if(!imm){src.el.classList.add('press');drag.timer=setTimeout(()=>{if(drag&&!drag.on)begin()},280)}});
+function begin(){const s=drag.src;drag.on=true;s.el.classList.remove('press');let n,c;
+  if(s.kind==='drill'){const dr=S.drills.find(x=>x.id===s.id);n=dr.name;c=catColor(dr.cat)}else{const it=S.draft.blocks[s.b].items[s.i];n=it.name;c=blkColor(S.draft.blocks[s.b].name);s.el.style.opacity='.35'}
+  const g=document.createElement('div');g.className='dragghost';g.style.setProperty('--c',c);g.textContent=n;document.body.appendChild(g);drag.g=g;
+  document.body.classList.add('dragging');if(s.kind==='item')document.body.classList.add('dragitem');if(navigator.vibrate)try{navigator.vibrate(12)}catch(e){}
+  move();requestAnimationFrame(autoscroll)}
+document.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;drag.x=e.clientX;drag.y=e.clientY;
+  if(!drag.on){const dist=Math.hypot(drag.x-drag.x0,drag.y-drag.y0);if(drag.timer){if(dist>10){clearTimeout(drag.timer);drag.src.el.classList.remove('press');drag=null}return}if(dist>5)begin();return}move()});
+document.addEventListener('touchmove',e=>{if(drag&&drag.on)e.preventDefault()},{passive:false});
+function target(){drag.g.style.display='none';const el=document.elementFromPoint(drag.x,drag.y);drag.g.style.display='';if(!el)return null;
+  if(drag.src.kind==='item'&&el.closest('#tray'))return {trash:true};const dz=el.closest('.drop');if(!dz)return null;
+  const items=$$('.it',dz).filter(x=>x!==drag.src.el);let idx=items.length;for(let k=0;k<items.length;k++){const r=items[k].getBoundingClientRect();if(drag.y<r.top+r.height/2){idx=k;break}}
+  return {dz,b:+dz.dataset.b,idx,items}}
+function move(){drag.g.style.left=drag.x+'px';drag.g.style.top=drag.y+'px';const t=target();$$('.drop.on').forEach(x=>x.classList.remove('on'));$$('.ph').forEach(x=>x.remove());
+  const tr=$('#trash');tr&&tr.classList.toggle('on',!!(t&&t.trash));
+  if(t&&t.dz){t.dz.classList.add('on');const ph=document.createElement('div');ph.className='ph';const bf=t.items[t.idx],hint=$('.hint',t.dz);if(hint)hint.after(ph);else if(bf)t.dz.insertBefore(ph,bf);else t.dz.appendChild(ph)}drag.t=t}
+function autoscroll(){if(!drag||!drag.on)return;const bottom=innerWidth<960?innerHeight-140:innerHeight-90;if(drag.y<120)scrollBy(0,-12);else if(drag.y>bottom)scrollBy(0,12);move();requestAnimationFrame(autoscroll)}
+document.addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.id)return;clearTimeout(drag.timer);drag.src.el.classList.remove('press');
+  if(drag.on){const t=drag.t,s=drag.src,d=S.draft;drag.g.remove();document.body.classList.remove('dragging','dragitem');justDragged=true;setTimeout(()=>justDragged=false,350);
+    if(t&&t.trash&&s.kind==='item'){const it=d.blocks[s.b].items.splice(s.i,1)[0];changed();toast(`「${it.name}」を外しました`)}
+    else if(t&&t.dz){if(s.kind==='drill')addDrillTo(S.drills.find(x=>x.id===s.id),t.b,t.idx);else{const it=d.blocks[s.b].items.splice(s.i,1)[0];d.blocks[t.b].items.splice(t.idx,0,it);changed()}}
+    else renderPlan()}drag=null});
+document.addEventListener('pointercancel',()=>{if(drag&&!drag.on){clearTimeout(drag.timer);drag.src.el.classList.remove('press');drag=null}});
+document.addEventListener('contextmenu',e=>{if(e.target.closest('.dc'))e.preventDefault()});
+
+/* ===== 記録 ===== */
+function recText(p){return [p.title,p.memo,...Object.values(p.review||{}),...allBlocks(p).flatMap(b=>[b.name,...b.items.map(i=>i.name+' '+(i.note||''))]),p.g8&&p.g8.title||''].join(' ').toLowerCase()}
+function recCard(k){const p=S.plans[k],d=parse(k),c=p.status==='cancel',rv=p.review||{};
+  return `<button class="rec ${c?'cancel':''}" data-go="${k}"><div class="rh"><span class="num rd">${d.getMonth()+1}/${d.getDate()}</span><span class="note">${WD[d.getDay()]}曜${p.start?' '+esc(p.start):''}</span><b class="rt">${esc(p.title||'テーマ未設定')}</b><span class="num rm">${c?'中止':total(p)+'<small>分</small>'}</span></div>
+  ${c?'':`<div class="rb">${p.blocks.filter(b=>b.items.length||b.min).map(b=>`<div><i style="background:${blkColor(b.name)}"></i><span class="bn">${esc(b.name)}</span><span>${b.items.filter(i=>!i.skip).length?b.items.filter(i=>!i.skip).map(i=>esc(i.name)).join('、'):'<span class="note">ドリルなし</span>'}</span></div>`).join('')}</div>
+  ${g8has(p)?`<div class="rb g8"><div style="grid-template-columns:1fr"><b>U9グループ${p.g8.title?'　'+esc(p.g8.title):''}</b></div>${p.g8.blocks.filter(b=>b.items.length||b.min).map(b=>`<div><i style="background:${blkColor(b.name)}"></i><span class="bn">${esc(b.name)}</span><span>${b.items.filter(i=>!i.skip).map(i=>esc(i.name)).join('、')||'<span class="note">ドリルなし</span>'}</span></div>`).join('')}</div>`:''}
+  ${rv.next||rv.issue?`<p class="rv">${rv.issue?`<span>課題</span>${esc(rv.issue)}`:''}${rv.next?`${rv.issue?'<br>':''}<span>次へ</span>${esc(rv.next)}`:''}</p>`:''}`}</button>`}
+function renderRec(){const today=ymd(new Date()),q=(S.rq||'').trim().toLowerCase();
+  const all=Object.keys(S.plans).filter(k=>k<=today&&S.plans[k].blocks.length).sort().reverse();
+  const years=[...new Set(all.map(k=>k.slice(0,4)))];if(!S.ry||!years.includes(S.ry))S.ry=years[0]||today.slice(0,4);
+  const list=all.filter(k=>(q?true:k.startsWith(S.ry))&&(!q||recText(S.plans[k]).includes(q)));
+  const done=list.filter(k=>S.plans[k].status!=='cancel'),mins=done.reduce((a,k)=>a+total(S.plans[k]),0),ly=q?[]:aroundLastYear(today,14);
+  const months={};list.forEach(k=>(months[k.slice(0,7)]||(months[k.slice(0,7)]=[])).push(k));
+  return `<div class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="text" id="rq" placeholder="ドリル名・テーマ・振り返りで探す" value="${esc(S.rq||'')}"></div>
+  ${q?'':`<div class="chips">${years.map(y=>`<button class="chip" data-ry="${y}" aria-pressed="${S.ry===y}">${y}年</button>`).join('')}</div>`}
+  <div class="stats"><div><b class="num">${done.length}</b><span>回</span></div><div><b class="num">${Math.round(mins/6)/10}</b><span>時間</span></div><div><b class="num">${new Set(done.flatMap(k=>S.plans[k].blocks.flatMap(b=>b.items.map(i=>i.d||i.name)))).size}</b><span>種類</span></div></div>
+  ${ly.length?`<h2 class="rsec">1年前の今ごろ</h2><div class="recs">${ly.map(recCard).join('')}</div>`:''}
+  ${list.length?Object.entries(months).map(([m,ks])=>`<h2 class="rsec">${+m.slice(5)}月 <span class="note">${ks.filter(k=>S.plans[k].status!=='cancel').length}回</span></h2><div class="recs">${ks.map(recCard).join('')}</div>`).join('')
+   :`<p class="note" style="margin-top:14px">${q?'見つかりませんでした。':'練習を組んだ日が過ぎると、ここに記録としてたまります。'}</p>`}`}
+function pastPicker(){let q='';const draw=()=>{const ks=pastKeys().filter(k=>!q||recText(S.plans[k]).includes(q)).slice(0,60);
+  return ks.length?ks.map(k=>`<button class="lrow" data-pk="${k}"><span class="d num">${parse(k).getMonth()+1}/${parse(k).getDate()}<small>${parse(k).getFullYear()}</small></span><span><b>${esc(S.plans[k].title||'テーマ未設定')}</b><span class="mbar">${barHTML(S.plans[k])}</span></span><span class="m num">${total(S.plans[k])}</span></button>`).join(''):'<p class="note">見つかりませんでした。</p>'};
+  sheet(`<div class="sh-h"><h2>過去の練習から選ぶ</h2><button class="ib" data-x aria-label="閉じる">×</button></div><input type="text" id="pkq" placeholder="ドリル名・テーマで探す"><div class="list" id="pkl" style="margin-top:8px">${draw()}</div>`,
+  el=>{$('#pkq',el).addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();$('#pkl',el).innerHTML=draw()});
+   el.addEventListener('click',e=>{const b=e.target.closest('[data-pk]');if(!b)return;const d=S.draft,s0=S.plans[b.dataset.pk],src=(d._g==='U8'&&g8has(s0))?s0.g8:s0;closeSheet();d.blocks=JSON.parse(JSON.stringify(src.blocks));d.blocks.forEach(x=>{x.id=uid();x.items.forEach(i=>i.id=uid())});d.title=src.title||'';changed();toast(`${fmtDate(b.dataset.pk)}の練習をコピーしました`)})})}
+
+/* ===== カレンダー ===== */
+function renderCal(){
+  const seg=`<div class="seg" role="tablist" style="margin:4px 0 10px"><button data-cm="" aria-pressed="${!S.cm}">カレンダー</button><button data-cm="rec" aria-pressed="${S.cm==='rec'}">記録</button></div>`;
+  if(S.cm==='rec'){$('#main').innerHTML=seg+renderRec();$('#rq').addEventListener('input',e=>{S.rq=e.target.value;const p=e.target.selectionStart;renderCal();const n=$('#rq');n.focus();n.setSelectionRange(p,p)});return}
+  const base=S.month||parse(S.cur);S.month=new Date(base.getFullYear(),base.getMonth(),1);const m=S.month,first=new Date(m);first.setDate(1-m.getDay());const today=ymd(new Date());
+  let cells='';for(let k=0;k<42;k++){const x=new Date(first);x.setDate(first.getDate()+k);const s=ymd(x),p=S.plans[s],sc=sched(x.getDay()).on;
+    cells+=`<button class="day ${x.getMonth()!==m.getMonth()?'out':''} ${sc?'sched':''} ${s===today?'today':''} ${s===S.cur?'sel':''}" data-go="${s}" aria-label="${esc(fmtDate(s))}${p?' 計画あり':sc?' 練習日':''}"><span class="n num">${x.getDate()}</span>${p?`<span class="t">${total(p)}分</span><span class="bar2">${barHTML(p)}</span>`:sc?'<span class="dot"></span>':''}</button>`}
+  const up=Object.keys(S.plans).filter(k=>k>=today).sort().slice(0,8);
+  $('#main').innerHTML=seg+`<div class="calh"><button class="ib" data-mon="-1" aria-label="前の月">‹</button><h1><span class="num">${m.getFullYear()}.${m.getMonth()+1}</span></h1><button class="ib" data-mon="0" aria-label="今月" style="width:auto;padding:0 14px;border-radius:99px;font-weight:700">今日</button><button class="ib" data-mon="1" aria-label="次の月">›</button></div>
+  <div class="cal">${WD.map(w=>`<div class="wd">${w}</div>`).join('')}${cells}</div>
+  <p class="note" style="margin-top:8px">色の帯＝練習を組んだ日　○＝曜日の練習日（育成タブで設定）</p>
+  <h2 style="margin:22px 0 10px">これからの練習</h2><div class="list">${up.length?up.map(rowHTML).join(''):'<p class="note">日付をタップすると、その日の練習を組めます。</p>'}</div>`}
+$('#main').addEventListener('click',e=>{if(S.tab!=='cal')return;const c=e.target.closest('[data-cm],[data-ry]');if(c){if(c.dataset.ry)S.ry=c.dataset.ry;else S.cm=c.dataset.cm;renderCal();scrollTo(0,0);return}const t=e.target.closest('[data-mon]');if(!t)return;if(t.dataset.mon==='0'){S.month=null;S.cur=ymd(new Date())}else S.month.setMonth(S.month.getMonth()+(+t.dataset.mon));renderCal()});
+
+/* ===== ドリル ===== */
+function drillBody(x){const sec=(h,v)=>v&&(Array.isArray(v)?v.length:true)?`<div class="sec"><h3>${h}</h3>${Array.isArray(v)?`<ul>${v.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`:`<p>${esc(v)}</p>`}</div>`:'';
+  return sec('ねらい',x.purpose)+sec('人数',x.players)+sec('場所・道具',x.court)+sec('やり方',x.method)+sec('選手が見る情報',x.reads)+sec('コーチングポイント',x.points)+sec('やさしくする',x.simpler)+sec('むずかしくする・変化',x.advance)+sec('条件を1つ足すなら（合図→相手の順に）',x.judge)+sec('注意',x.safe)+sec('採用理由・懸念（台帳）',x.memo)+sec('試合のどこにつながるか',x.connect)
+   +(x.src?`<p class="note" style="margin-top:12px">出典：${esc(x.src)}${/^https:\/\//.test(x.url||'')?` ／ <a href="${esc(x.url)}" target="_blank" rel="noopener">元のページ（動画）を見る</a>`:''}</p>`:'')}
+function renderDrills(){const q=S.q.trim().toLowerCase(),U=usage();
+  let l=S.drills.filter(x=>(!S.cat||x.cat===S.cat)&&(!S.lv||lvOf(x)===S.lv)&&(!S.du8||x.u8)&&(!S.dab||abilOf(x).includes(S.dab))&&(!q||[x.name,x.purpose,x.cat,x.method,x.connect,(x.points||[]).join(' '),abilOf(x).join(' '),x.src].join(' ').toLowerCase().includes(q)));
+  if(S.sort==='many')l=[...l].sort((a,b)=>(U[b.id]?.n||0)-(U[a.id]?.n||0));if(S.sort==='old')l=[...l].sort((a,b)=>(U[a.id]?.last||'').localeCompare(U[b.id]?.last||''));
+  $('#main').innerHTML=`<h1>ドリル <span class="num" style="color:var(--mute);font-size:.8em">${S.drills.length}</span></h1><p class="sub">基礎 → 反応・条件 → 判断。段階で絞れます。</p>
+  <div class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="text" id="dq" placeholder="ドリル名・スキル・キーワードで探す" value="${esc(S.q)}"></div>
+  <div class="chips"><button class="chip" data-cat="" aria-pressed="${!S.cat}">すべて</button>${CATS.map(c=>`<button class="chip" data-cat="${esc(c)}" style="--c:${catColor(c)}" aria-pressed="${S.cat===c}"><i></i>${esc(c)}</button>`).join('')}</div>
+  <div class="chips" style="margin-top:6px">${['','A','B','C'].map(k=>`<button class="chip" data-lv="${k}" ${k?`style="--c:${LV[k][1]}"`:''} aria-pressed="${(S.lv||'')===k}">${k?`<i></i>${LV[k][0]}`:'段階すべて'}</button>`).join('')}<button class="chip" data-du8 style="--c:#f08a24" aria-pressed="${!!S.du8}"><i></i>低学年向き</button></div>
+  <div class="chips" style="margin-top:6px">${['',...ABIL].map(a=>`<button class="chip" data-dab="${a}" aria-pressed="${(S.dab||'')===a}">${a||'7能力すべて'}</button>`).join('')}</div>
+  <div style="display:flex;gap:8px;align-items:center;margin-top:8px"><span class="note" style="flex:1">${l.length}件</span><select id="dsort" aria-label="並べ方" style="width:auto;padding:7px 10px;font-size:14px"><option value="">標準</option><option value="many" ${S.sort==='many'?'selected':''}>よく使う順</option><option value="old" ${S.sort==='old'?'selected':''}>使っていない順</option></select><button class="btn sm" data-newdrill>＋ 作る</button></div>
+  <div class="dgrid">${l.map(x=>`<button class="dcard" style="--c:${catColor(x.cat)}" data-dd="${esc(x.id)}"><div class="k">${lvTag(x)}${x.u8?'<span class="lv" style="--l:#f08a24">低学年</span>':''}${esc(x.cat)}・${esc(x.players||'')}</div><div class="nm">${esc(x.name)}</div><p>${esc(x.purpose||'')}</p><div class="u">${esc(useTxt(U[x.id]))}</div></button>`).join('')}</div>`;
+  $('#dq').addEventListener('input',e=>{S.q=e.target.value;const p=e.target.selectionStart;renderDrills();const n=$('#dq');n.focus();n.setSelectionRange(p,p)});
+  $('#dsort').addEventListener('change',e=>{S.sort=e.target.value;renderDrills()})}
+$('#main').addEventListener('click',e=>{if(S.tab!=='drills')return;const t=e.target.closest('button');if(!t)return;
+  if(t.dataset.cat!==undefined){S.cat=t.dataset.cat;renderDrills();return}if(t.dataset.lv!==undefined){S.lv=t.dataset.lv;renderDrills();return}if(t.dataset.du8!==undefined){S.du8=!S.du8;renderDrills();return}if(t.dataset.dab!==undefined){S.dab=t.dataset.dab;renderDrills();return}if(t.dataset.newdrill!==undefined){drillForm(null);return}
+  if(t.dataset.dd){const x=S.drills.find(y=>y.id===t.dataset.dd);
+    sheet(`<div class="sh-h"><h2>${esc(x.name)}</h2><button class="ib" data-x aria-label="閉じる">×</button></div><span class="chip" style="--c:${catColor(x.cat)}"><i></i>${esc(x.cat)}</span> ${lvTag(x)}${abilOf(x).map(a=>`<span class="lv" style="--l:${x.abil&&x.abil.length?'#5b6b7a':'#a7b0b8'}">${esc(a)}</span>`).join('')} <span class="note">${esc(useTxt(usage()[x.id]))}</span>${(()=>{const dd=drillDates(x.id);return dd.length?`<div class="dates"><span class="note">やった日</span>${dd.slice(0,12).map(k=>`<button class="chip" data-gd="${k}">${k.slice(0,4)!==ymd(new Date()).slice(0,4)?k.slice(2,4)+'/':''}${+k.slice(5,7)}/${+k.slice(8)}</button>`).join('')}${dd.length>12?`<span class="note">ほか${dd.length-12}回</span>`:''}</div>`:''})()}${courtView(x).replace('data-cplay',`data-cplay="${esc(x.id)}"`)}${drillBody(x)}
+     <div class="acts"><button class="btn ball" data-put>${esc(fmtDate(S.cur))}の練習に入れる</button><button class="btn ghost" data-ed>編集</button><button class="btn ghost" data-court>${x.diagram?'コート図を編集':'コート図を作る'}</button>${/^my-/.test(x.id)?'<button class="btn danger" data-rm>削除</button>':''}</div>`,
+    el=>el.addEventListener('click',ev=>{
+      if(ev.target.closest('[data-put]')){closeSheet();S.tab='plan';takeDraft();render();if(!S.draft.blocks.length){S.draft.blocks=fitTemplate(span(S.draft.start,S.draft.end));changed()}choose(x)}
+      const gd=ev.target.closest('[data-gd]');if(gd){closeSheet();goDate(gd.dataset.gd);return}
+      if(ev.target.closest('[data-ed]')){closeSheet();drillForm(x)}
+      if(ev.target.closest('[data-court]')){closeSheet();courtEditor(x)}
+      if(ev.target.closest('[data-rm]')){closeSheet();confirmBox(`「${x.name}」を削除しますか？`,'削除',async()=>{try{await api('deleteDrill',{id:x.id});S.drills=S.drills.filter(y=>y.id!==x.id);renderDrills();toast('削除しました')}catch(er){toast('削除できませんでした')}})}}))}});
+function drillForm(x){const v=x||{cat:CATS[0],points:[]};
+  const f=(k,l,ta)=>`<label class="f" for="df-${k}">${l}</label>${ta?`<textarea id="df-${k}">${esc(Array.isArray(v[k])?v[k].join('\n'):v[k]||'')}</textarea>`:`<input type="text" id="df-${k}" value="${esc(v[k]||'')}">`}`;
+  sheet(`<div class="sh-h"><h2>${x?'ドリルを編集':'ドリルを作る'}</h2><button class="ib" data-x aria-label="閉じる">×</button></div>${f('name','ドリル名')}<label class="f" for="df-cat">分類</label><select id="df-cat">${CATS.map(c=>`<option ${c===v.cat?'selected':''}>${esc(c)}</option>`).join('')}</select><label class="f" for="df-lv">段階</label><select id="df-lv">${['A','B','C'].map(k=>`<option value="${k}" ${k===(x?lvOf(x):'A')?'selected':''}>${LV[k][0]}${k==='A'?'（型・反復）':k==='B'?'（合図・競争・当たり）':'（相手や味方を見て選ぶ）'}</option>`).join('')}</select>
+   <label class="f" for="df-u8">低学年（U9以下）向き</label><select id="df-u8"><option value="">ふつう</option><option value="1" ${v.u8?'selected':''}>低学年でもできる</option></select>${f('purpose','ねらい')}${f('players','人数')}${f('court','場所・道具')}${f('method','やり方',1)}${f('reads','選手が見る情報')}${f('points','コーチングポイント（1行に1つ）',1)}${f('simpler','やさしくする')}${f('advance','むずかしくする')}${f('judge','条件を1つ足すなら（合図→相手の順に）')}${f('connect','試合のどこにつながるか')}${f('url','参考リンク（https://〜）')}
+   <div class="err" id="dferr" style="color:var(--ball)"></div><div class="acts"><button class="btn ball" data-sv>保存する</button></div>`,
+  el=>el.addEventListener('click',async ev=>{if(!ev.target.closest('[data-sv]'))return;const g=k=>$('#df-'+k,el).value.trim(),name=g('name');if(!name){$('#dferr').textContent='ドリル名を入れてください';return}
+    const o={...(x||{}),id:x?x.id:'my-'+uid(),name,cat:g('cat'),purpose:g('purpose'),players:g('players'),court:g('court'),method:g('method'),reads:g('reads'),points:g('points').split('\n').map(s=>s.trim()).filter(Boolean),simpler:g('simpler'),advance:g('advance'),judge:g('judge'),lv:g('lv'),u8:!!g('u8'),connect:g('connect'),url:/^https:\/\//.test(g('url'))?g('url'):'',src:x?x.src:'自作（'+S.by+'）'};
+    ev.target.disabled=true;try{await api('saveDrill',{drill:o});const k=S.drills.findIndex(y=>y.id===o.id);if(k>=0)S.drills[k]=o;else S.drills.push(o);closeSheet();renderDrills();toast('保存しました')}
+    catch(er){ev.target.disabled=false;$('#dferr').textContent='保存できませんでした。通信を確認してください。'}}))}
+
+/* ===== 育成計画 ===== */
+const ROAD={of:[
+ ['ゴールへ向かう1対1とボール運搬',5,['1対1OF','ドリブル','ハンドリング'],'顔を上げて前進し、最初の一歩で優位を作れるか'],
+ ['リング付近のフィニッシュ',5,['シュート'],'左右・ストップ・守備との位置で打ち方を選べるか'],
+ ['見て選ぶシュート',4,['シュート'],'キャッチ前にリングと守備を見て、打つか攻めるかを選べるか'],
+ ['パスとキャッチで優位を渡す',4,['パス'],'パスで攻撃が前に進んだか、守備が動いたか'],
+ ['オフボールとスペーシング',4,['少人数OF'],'ドライブコースを空け、ヘルプが出た場所を使えるか'],
+ ['切り替えと少人数の協働',3,['判断・トランジション','少人数OF'],'切り替え直後に前を見て、2対1・3対2で選べるか']],
+ df:[
+ ['体を制御する',0,['アップ・体幹','コーディネーション','身体操作'],'動ける姿勢で止まる・向きを変えられるか'],
+ ['リングと相手の間を守る',0,['1対1DF'],'リングへの直線を守り、抜かれても戻るか'],
+ ['ボールとマークを同時に見る',0,['少人数DF'],'ボールから離れるほどリングを助ける位置にいるか'],
+ ['味方と協働する（ヘルプ・戻り）',0,['少人数DF'],'誰が助け、誰が次を守るかが続くか'],
+ ['パスと攻守の変化に対応',0,['1対1DF','判断・トランジション'],'寄せと戻りで役割をすぐ変えられるか'],
+ ['リバウンドで完結',0,['リバウンド'],'シュート後に相手を見つけ、ボールを確保するか']]};
+const NEXT=[['U12 ミニバス','いま','楽しさの追求。完成させる場所ではなく、土台をつくる場所'],['U15 中学','次','個人技術・個人戦術を系統的に。「自らの判断でプレーする習慣」。マンツーマン。ポジションを早く固定しない'],['U18 高校','','応用的な戦術。勝つことが正面から目的になる'],['大学・プロ','','役割と武器の理解。プロで最初に問われるのは守備の理解と判断']];
+function roadHTML(){const d30=new Date();d30.setDate(d30.getDate()-30);const from=ymd(d30),cnt={},mins={};
+  for(const k of pastKeys()){if(k<from)break;for(const b of allBlocks(S.plans[k]))for(const it of b.items){if(it.skip)continue;const dr=S.drills.find(x=>x.id===it.d);if(dr){cnt[dr.cat]=(cnt[dr.cat]||0)+1}}}
+  const row=(r,i,df)=>{const n=S.drills.filter(x=>r[2].includes(x.cat)).length,u=r[2].reduce((a,c)=>a+(cnt[c]||0),0);
+    return `<button class="road" data-road="${esc(r[2][0])}"><span class="rn num">${i+1}</span><span><b>${esc(r[0])}</b>${r[1]?`<span class="st">${'★'.repeat(r[1])}</span>`:''}<span class="note" style="display:block">見るところ：${esc(r[3])}</span></span><span class="ru"><b class="num">${u}</b><small>回/30日</small><small>${n}本</small></span></button>`};
+  return `<h2 style="margin:22px 0 2px">育成の地図</h2><p class="sub" style="margin-bottom:8px">何を優先して育てるか。右の数字は、この30日に練習で使ったドリルの回数です。0が続く段は抜けています。</p>
+  <div class="eyebrow">攻め（優先の高い順）</div><div class="list" style="margin:4px 0 12px">${ROAD.of.map((r,i)=>row(r,i)).join('')}</div>
+  <div class="eyebrow">守り（積み上げる順）</div><div class="list" style="margin:4px 0 12px">${ROAD.df.map((r,i)=>row(r,i,1)).join('')}</div>
+  <div class="card flow"><div class="eyebrow">1回の練習のつなぎ方</div><p>基礎を短く確認 → 相手や判断を加える → 少人数ゲームで使う → 振り返る → 必要な技術へ戻る</p></div>
+  <h2 style="margin:22px 0 2px">コーディネーションの進め方</h2><p class="sub" style="margin-bottom:8px">自作マニュアル Ver.1.0 第5章・第6章と、ドリル集の組み合わせ例から。年代は目安で、今の成功率・安全・理解で上下させます。</p>
+  <div class="nextl">${[['U6','遊び・多様な基本動作。説明は短く、待ち時間を作らない'],['U8','基本動作の幅＋リズム・バランス・簡単な反応。変化は1つだけ足す'],['U10','複数動作の連結＋左右差＋認知刺激。情報は2つ程度、簡単な対人を入れる'],['U12','判断・対人・ボール操作・ゲームへの接続。合図だけに反応する課題に偏らない']].map(([a,x])=>`<div><b>${a}</b><span>${x}</span></div>`).join('')}</div>
+  <div class="card flow"><div class="eyebrow">うまくいかない時の4問</div><p>何が起きた？ → なぜ起きた？ → どの条件を変える？ → 行動は変わった？</p><p class="note">変える条件は1つだけ：空間・時間・人数・用具・合図・判断量・移動速度・ルール</p></div>
+  <div class="card flow" style="margin-top:8px"><div class="eyebrow">10〜20分の組み合わせ例（ドリル集より）</div><ul>${[['U6 基本動作と反応','動物変身リレー → リズムまねっこ・チェンジ → 色コーン反応'],['U8 バランスと対人反応','ジャンプ・スティック → ミラーゲーム → しっぽ取り'],['U8–U10 キャッチ','ボール落下リアクション → ワンバウンド角度キャッチ → 2ボール交換キャッチ'],['U10 リズムと両手','ラダー＋手拍子リズム → 2ボール同時・交互ドリブル → テニスボール＋ドリブル'],['U10 協調・パス','片足バランス・パス強弱 → 3人シンクロ・リズムパス → 3人トライアングル2球パス'],['U12 複数刺激・判断','逆ルール・デュアルタスク → 2ボール方向反応ドリブル → 2対1カラー判断'],['U12 ドリブル＋視野','2ボール同時・交互ドリブル → ラダー＋色反応＋2ボール → 4ゲート選択1on1'],['U12 トランジション','3人リアクション・チェンジ → 2対1カラー判断 → 3色トランジション']].map(([a,x])=>`<li><b>${a}</b>：<span style="font-weight:400">${x}</span></li>`).join('')}</ul></div>
+  <h2 style="margin:22px 0 2px">この先の年代とのつながり</h2><p class="sub" style="margin-bottom:8px">ミニバスで育てたものが、次にどこで使われるか。</p>
+  <div class="nextl">${NEXT.map(([a,t,x])=>`<div class="${t==='いま'?'on':''}"><b>${esc(a)}${t?`<i>${t}</i>`:''}</b><span>${esc(x)}</span></div>`).join('')}</div>
+  <div class="card flow"><div class="eyebrow">だから今、ミニバスでやること</div><ul><li>自分で見て選ぶ（中学の主題「判断の習慣」にそのままつながる）</li><li>1対1とマンツーマン（中学以降もずっと土台）</li><li>全員が運ぶ・攻める・守る（ポジションを早く決めない）</li><li>楽しい・続けたい（大人まで続けるかの土台）</li></ul><p class="note">出どころ：U12育成マニュアル第4章・第5章、年代別の調査メモ（2026-11-30、JBA資料ほか）。年代の説明はJBA資料の言葉、「だから今」は資料を並べた読み取りです。</p></div>`}
+const STG=[['s1','導入の段','#e0a11b','左右の手で運べる。ゴールへ向かう。近くから決める'],['s2','基礎の段','#17a589','守備を見て方向と速さを変える。受けたらすぐ攻める'],['s3','発展の段','#7a4fe0','プレッシャーの中で運ぶ。ヘルプを見て味方へつなぐ']];
+function renderGrow(){const g=S.config.goals||{};
+  const lv=[['year','年間','#123e31','1年で育てたい選手像（全体のひとこと）'],['month','今月','#17a589','今月の重点（全体のひとこと）'],['week','今週','#ff6a2b','今週、育てたいこと']];
+  $('#main').innerHTML=`<h1>育成計画</h1><p class="sub">年間と今月は「段階別の選手像」で、今週は練習のテーマで書きます。チームの成績ではなく、選手の行動で。</p>
+  <div class="stack" style="margin-top:14px">${lv.map(([k,n,c,ph])=>`<div class="card gcard" style="--c:${c}"><span class="lv">${n}</span>
+   <input class="t" type="text" data-g="${k}" data-f="title" placeholder="${ph}" value="${esc(g[k]&&g[k].title)}">${k==='week'?`<textarea data-g="${k}" data-f="note" placeholder="具体的に見たい行動・確認の仕方" style="margin-top:10px;min-height:70px">${esc(g[k]&&g[k].note)}</textarea>`:`<p class="note" style="margin:8px 0 2px">選手の行動で、段階ごとに書きます。どの段かは、その都度コーチが見て決めます。</p>${STG.map(([f,n,c,ex])=>`<label class="f stg" for="g-${k}-${f}"><i style="background:${c}"></i>${n}</label><textarea id="g-${k}-${f}" data-g="${k}" data-f="${f}" placeholder="例：${ex}" style="min-height:54px">${esc(g[k]&&g[k][f])}</textarea>`).join('')}${g[k]&&g[k].note?`<label class="f" for="g-${k}-n">メモ</label><textarea id="g-${k}-n" data-g="${k}" data-f="note" style="min-height:54px">${esc(g[k].note)}</textarea>`:''}`}</div>`).join('')}</div>
+  ${roadHTML()}
+  <h2 style="margin:24px 0 4px">曜日ごとの練習時間</h2><p class="sub" style="margin-bottom:12px">ここで決めた時間が、練習づくりとカレンダーの初期値になります。</p>
+  <div class="sched">${[0,1,2,3,4,5,6].map(i=>{const s=sched(i);return `<div class="wk ${s.on?'on':''}"><b style="font-size:18px">${WD[i]}</b><input class="sw" type="checkbox" data-w="${i}" data-f="on" ${s.on?'checked':''} aria-label="${WD[i]}曜を練習日にする">
+   ${s.on?`<div class="tt"><input type="time" data-w="${i}" data-f="start" value="${esc(s.start||'')}" aria-label="${WD[i]}曜 開始"><span class="note">–</span><input type="time" data-w="${i}" data-f="end" value="${esc(s.end||'')}" aria-label="${WD[i]}曜 終了"></div>`:'<span class="note">休み</span>'}
+   <span class="note num" style="font-size:16px">${s.on?`${span(s.start,s.end)}分`:''}</span></div>`}).join('')}</div>
+  <h2 style="margin:28px 0 4px">チーム練習に参加できる基準</h2><p class="sub" style="margin-bottom:12px">成長の度合いが違うので、チーム練習に入る目安をコーチ陣でそろえます。あくまで目安です。</p>
+  ${stdHTML()}`}
+function stds(){return Array.isArray(S.config.standards)&&S.config.standards.length?S.config.standards:DEF_STD}
+function stdHTML(){const l=stds(),areas=[...new Set(l.map(x=>x.area))];const dr=id=>S.drills.find(x=>x.id===id);
+  return `${l.some(x=>x.draft)?'<div class="card" style="border-left:6px solid var(--ball);margin-bottom:12px"><b>たたき台です</b><p class="sub">数字はClaudeが育成マニュアルとドリルから作った案です。チームの実態に合わせて直してください。直した基準は「案」の印が消えます。</p></div>':''}
+  <div class="stack">${areas.map(a=>`<div class="card"><div class="eyebrow">${esc(a)}</div><div class="list" style="margin-top:8px">${l.filter(x=>x.area===a).map(x=>`<button class="lrow" style="grid-template-columns:minmax(0,1fr);box-shadow:none;background:var(--card2)" data-std="${esc(x.id)}"><span><b>${esc(x.name)}</b>${x.draft?' <span class="note" style="color:var(--ball)">案</span>':''}<span class="note" style="display:block">${esc(x.how)}</span>${dr(x.drill)?`<span class="note" style="display:block">関連ドリル：${esc(dr(x.drill).name)}</span>`:''}</span><span style="font-weight:900;color:var(--paint2)">目安：${esc(x.target)}</span></button>`).join('')}</div></div>`).join('')}</div>
+  <div class="acts"><button class="btn ball" data-stdnew>＋ 基準を追加</button></div>`}
+function stdForm(x){const v=x||{area:'シュート',level:'基礎'};const f=(k,l)=>`<label class="f" for="sf-${k}">${l}</label><input type="text" id="sf-${k}" value="${esc(v[k]||'')}">`;
+  sheet(`<div class="sh-h"><h2>${x?'基準を編集':'基準を追加'}</h2><button class="ib" data-x aria-label="閉じる">×</button></div>${f('area','分野（例：シュート・ハンドリング・コンタクト）')}${f('name','基準の名前')}${f('how','確かめ方')}${f('target','合格の目安（例：10本中7本、60秒以内）')}
+   <label class="f" for="sf-drill">関連ドリル（任意）</label><select id="sf-drill"><option value="">なし</option>${S.drills.map(d=>`<option value="${esc(d.id)}" ${d.id===v.drill?'selected':''}>${esc(d.name)}</option>`).join('')}</select>${f('note','見るポイント・注意')}
+   <div class="acts"><button class="btn ball" data-ssv>保存する</button>${x?'<button class="btn danger" data-srm>この基準を消す</button>':''}</div>`,
+  el=>el.addEventListener('click',ev=>{const l=JSON.parse(JSON.stringify(stds()));
+    if(ev.target.closest('[data-ssv]')){const g=k=>$('#sf-'+k,el).value.trim();if(!g('name'))return;
+      const o={id:x?x.id:'st-'+uid(),level:v.level||'基礎',area:g('area')||'その他',name:g('name'),how:g('how'),target:g('target'),drill:g('drill'),note:g('note'),draft:false};
+      const k=l.findIndex(y=>y.id===o.id);if(k>=0)l[k]=o;else l.push(o);S.config.standards=l;closeSheet();cchanged();renderGrow();toast('保存しました')}
+    if(ev.target.closest('[data-srm]')){closeSheet();confirmBox(`「${x.name}」を基準から消しますか？変更履歴には残ります。`,'消す',()=>{S.config.standards=l.filter(y=>y.id!==x.id);cchanged();renderGrow()})}}))}
+$('#main').addEventListener('input',e=>{if(S.tab!=='grow')return;const t=e.target;
+  if(t.dataset.g){const g=S.config.goals=S.config.goals||{};g[t.dataset.g]=g[t.dataset.g]||{};g[t.dataset.g][t.dataset.f]=t.value.slice(0,300);cchanged()}});
+$('#main').addEventListener('click',e=>{if(S.tab!=='grow')return;const rd=e.target.closest('[data-road]');if(rd){S.cat=rd.dataset.road;S.lv='';S.q='';S.tab='drills';render();scrollTo(0,0);return}const t=e.target.closest('[data-std],[data-stdnew]');if(!t)return;
+  if(t.dataset.stdnew!==undefined)stdForm(null);else{const x=stds().find(y=>y.id===t.dataset.std);const d=S.drills.find(y=>y.id===x.drill);
+    sheet(`<div class="sh-h"><h2>${esc(x.name)}</h2><button class="ib" data-x aria-label="閉じる">×</button></div><div class="sec"><h3>分野</h3><p>${esc(x.area)}</p></div><div class="sec"><h3>確かめ方</h3><p>${esc(x.how)}</p></div><div class="sec"><h3>合格の目安</h3><p style="font-weight:900;font-size:20px">${esc(x.target)}</p></div>${x.note?`<div class="sec"><h3>見るポイント</h3><p>${esc(x.note)}</p></div>`:''}${d?`<div class="sec"><h3>関連ドリル</h3><p>${esc(d.name)}</p></div>`:''}
+     <div class="acts"><button class="btn" data-sed>編集</button></div>`,el=>el.addEventListener('click',ev=>{if(ev.target.closest('[data-sed]')){closeSheet();stdForm(x)}}))}});
+$('#main').addEventListener('change',e=>{if(S.tab!=='grow')return;const t=e.target;if(t.dataset.w===undefined)return;
+  const sc=S.config.schedule=S.config.schedule&&Object.keys(S.config.schedule).length?S.config.schedule:JSON.parse(JSON.stringify(DEF_SCHED));
+  const w=sc[t.dataset.w]=sc[t.dataset.w]||{on:false,start:'17:30',end:'19:00'};
+  if(t.dataset.f==='on'){w.on=t.checked;if(w.on&&!w.start){w.start='17:30';w.end='19:00'}}else w[t.dataset.f]=t.value;
+  for(let i=0;i<7;i++)if(!sc[i])sc[i]={on:false};cchanged();renderGrow()});
+
+/* ===== コート図（作成・再生） ===== */
+const COURT=`<g fill="none" stroke="currentColor" stroke-width=".8" opacity=".55"><rect x="4" y="4" width="142" height="132"/><path d="M4 136h142"/><path d="M50.5 4v58h49V4"/><circle cx="75" cy="62" r="18"/><path d="M8 4v18M142 4v18M8 22a67 67 0 0 0 134 0"/><path d="M66 12h18"/><circle cx="75" cy="16" r="2.4"/><path d="M57 136a18 18 0 0 1 36 0"/></g>`;
+const OBJ={o:{c:'#ff6a2b',l:'攻'},x:{c:'#123e31',l:'守'},c:{c:'#e8a317',l:'コーン'},b:{c:'#c2561b',l:'ボール'}};
+function objSVG(o,sel){
+  if(o.t==='c')return `<g data-oid="${o.id}" transform="translate(${o.x} ${o.y})"><path d="M0 -5L4.5 4H-4.5Z" fill="#e8a317" stroke="#0004" stroke-width=".5"/>${sel?'<circle r="8" fill="none" stroke="#2b7de9" stroke-width="1"/>':''}</g>`;
+  if(o.t==='b')return `<g data-oid="${o.id}" transform="translate(${o.x} ${o.y})"><circle r="3" fill="#ff6a2b" stroke="#15191a" stroke-width=".6"/><path d="M-3 0h6M0-3v6" stroke="#15191a" stroke-width=".5"/>${sel?'<circle r="7" fill="none" stroke="#2b7de9" stroke-width="1"/>':''}</g>`;
+  const d=OBJ[o.t];return `<g data-oid="${o.id}" transform="translate(${o.x} ${o.y})"><circle r="5.2" fill="${o.t==='o'?d.c:'#fffdf8'}" stroke="${d.c}" stroke-width="1.4"/><text y="2.2" text-anchor="middle" font-size="6.2" font-weight="900" fill="${o.t==='o'?'#fff':d.c}" font-family="Barlow Condensed,sans-serif">${o.t==='x'?'X':''}${esc(o.n||'')}</text>${sel?'<circle r="8.5" fill="none" stroke="#2b7de9" stroke-width="1"/>':''}</g>`}
+function lineSVG(l,i){const [[x1,y1],[x2,y2]]=l.pts,dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,ex=x2-ux*4,ey=y2-uy*4;
+  let path;if(l.t==='drib'){const n=Math.max(2,Math.floor((L-4)/4));path=`M${x1} ${y1}`;for(let k=1;k<=n;k++){const t=k/n*(L-4),s=(k%2?2:-2);path+=` L${x1+ux*t-uy*s} ${y1+uy*t+ux*s}`}path+=` L${ex} ${ey}`}else path=`M${x1} ${y1}L${ex} ${ey}`;
+  const col=l.t==='pass'?'#2b7de9':l.t==='drib'?'#ff6a2b':'#15191a';
+  return `<g data-lid="${i}"><path d="${path}" fill="none" stroke="${col}" stroke-width="1.3" ${l.t==='pass'?'stroke-dasharray="3 2.2"':''} stroke-linejoin="round"/><path d="M${x2} ${y2}L${ex-uy*2.6} ${ey+ux*2.6}L${ex+uy*2.6} ${ey-ux*2.6}Z" fill="${col}"/><path d="${path}" stroke="transparent" stroke-width="7" fill="none"/></g>`}
+function frameSVG(f,opt={}){return `<svg viewBox="0 0 150 140" style="width:100%;display:block;background:#f3dfbf;border-radius:14px;color:#15191a;touch-action:none" ${opt.id?`id="${opt.id}"`:''}>${COURT}${(f.lines||[]).map(lineSVG).join('')}${f.objs.map(o=>objSVG(o,o.id===opt.sel)).join('')}</svg>`}
+function courtView(x){const dg=x.diagram;if(!dg||!dg.frames||!dg.frames.length)return '';
+  return `<div class="sec"><h3>コート図（${dg.frames.length}コマ）</h3><div id="cvw">${frameSVG(dg.frames[0])}</div><div class="acts" style="margin-top:8px"><button class="btn sm" data-cplay>▶ 再生</button><span class="note" id="cvn" style="align-self:center">1 / ${dg.frames.length}</span></div>${dg.frames[0].cap?`<p class="note" id="cvc">${esc(dg.frames[0].cap)}</p>`:'<p class="note" id="cvc"></p>'}</div>`}
+function playDiagram(dg,box,num,cap){let i=0;const show=k=>{box.innerHTML=frameSVG(dg.frames[k]);num.textContent=`${k+1} / ${dg.frames.length}`;cap.textContent=dg.frames[k].cap||''};
+  const step=()=>{if(i>=dg.frames.length-1)return;const a=dg.frames[i],b=dg.frames[i+1],t0=performance.now(),D=900;
+    const tick=now=>{const p=Math.min(1,(now-t0)/D),e=p<.5?2*p*p:1-(-2*p+2)**2/2;
+      const f={lines:a.lines,objs:b.objs.map(o=>{const s=a.objs.find(q=>q.id===o.id)||o;return {...o,x:s.x+(o.x-s.x)*e,y:s.y+(o.y-s.y)*e}})};box.innerHTML=frameSVG(f);
+      if(p<1)requestAnimationFrame(tick);else{i++;show(i);setTimeout(step,700)}};requestAnimationFrame(tick)};
+  show(0);setTimeout(step,600)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cplay]');if(!b)return;const x=S.drills.find(y=>y.id===b.dataset.cplay);if(x)playDiagram(x.diagram,$('#cvw'),$('#cvn'),$('#cvc'))});
+function courtEditor(x){
+  const dg=JSON.parse(JSON.stringify(x.diagram&&x.diagram.frames&&x.diagram.frames.length?x.diagram:{frames:[{objs:[],lines:[],cap:''}]}));
+  let fi=0,tool='move',sel=null,hist=[];const snap=()=>{hist.push(JSON.stringify(dg));if(hist.length>40)hist.shift()};
+  const F=()=>dg.frames[fi];
+  const tools=[['move','動かす'],['o','攻め'],['x','守り'],['b','ボール'],['c','コーン'],['pass','パス'],['drib','ドリブル'],['run','走る'],['del','消す']];
+  sheet(`<div class="sh-h"><h2>コート図：${esc(x.name)}</h2><button class="ib" data-x aria-label="閉じる">×</button></div>
+   <div class="chips" id="ctools">${tools.map(([k,n])=>`<button class="chip" data-tool="${k}" aria-pressed="${k===tool}">${n}</button>`).join('')}</div>
+   <div id="cbox" style="margin-top:6px"></div>
+   <input type="text" id="ccap" placeholder="このコマの説明（例：①がドリブルで右へ、②へパス）" style="margin-top:8px">
+   <div class="acts" style="align-items:center"><button class="btn ghost sm" data-cf="-1" aria-label="前のコマ">◀</button><span class="num" id="cfn" style="font-size:22px"></span><button class="btn ghost sm" data-cf="1" aria-label="次のコマ">▶</button><button class="btn ghost sm" data-cadd>＋コマ</button><button class="btn ghost sm" data-cdelf>コマを消す</button><button class="btn ghost sm" data-cundo>元に戻す</button></div>
+   <p class="note">選手は置くたびに番号が増えます。線は始まりから終わりへなぞって描きます。「＋コマ」で今の配置を引き継いだ次の場面を作り、動かすと再生で動きます。</p>
+   <div class="acts"><button class="btn ball" data-csave>保存する</button><button class="btn ghost" data-cprev>再生して確認</button></div>`,el=>{
+    const box=$('#cbox',el),cap=$('#ccap',el);
+    const draw=(tmp)=>{box.innerHTML=frameSVG(tmp||F(),{id:'csvg',sel});$('#cfn',el).textContent=`${fi+1}/${dg.frames.length}`;if(document.activeElement!==cap)cap.value=F().cap||''};
+    const pt=e=>{const s=$('#csvg',el),r=s.getBoundingClientRect();return [Math.round((e.clientX-r.left)/r.width*150*10)/10,Math.round((e.clientY-r.top)/r.height*140*10)/10]};
+    let act=null;
+    box.addEventListener('pointerdown',e=>{if(!e.target.closest('svg'))return;e.preventDefault();const p=pt(e),g=e.target.closest('[data-oid]'),lg=e.target.closest('[data-lid]');
+      if(tool==='del'){if(g){snap();F().objs=F().objs.filter(o=>o.id!==g.dataset.oid)}else if(lg){snap();F().lines.splice(+lg.dataset.lid,1)}draw();return}
+      if(tool==='move'){if(g){snap();sel=g.dataset.oid;act={k:'move',id:sel}}else{sel=null}draw();return}
+      if(OBJ[tool]){snap();const same=F().objs.filter(o=>o.t===tool).length;const o={id:uid(),t:tool,n:(tool==='o'||tool==='x')?String(same+1):'',x:p[0],y:p[1]};
+        dg.frames.forEach((f,k)=>{if(k>=fi)f.objs.push({...o})});sel=o.id;act={k:'move',id:o.id,all:true};draw();return}
+      snap();act={k:'line',t:tool,a:g?(()=>{const o=F().objs.find(q=>q.id===g.dataset.oid);return [o.x,o.y]})():p,b:p}});
+    box.addEventListener('pointermove',e=>{if(!act)return;const p=pt(e);
+      if(act.k==='move'){const o=F().objs.find(q=>q.id===act.id);if(o){o.x=Math.max(2,Math.min(148,p[0]));o.y=Math.max(2,Math.min(138,p[1]))}
+        if(act.all)dg.frames.forEach((f,k)=>{if(k>fi){const q=f.objs.find(z=>z.id===act.id);if(q){q.x=o.x;q.y=o.y}}});draw()}
+      else{act.b=p;draw({...F(),lines:[...F().lines,{t:act.t,pts:[act.a,act.b]}]})}});
+    const up=()=>{if(act&&act.k==='line'&&Math.hypot(act.b[0]-act.a[0],act.b[1]-act.a[1])>6)F().lines.push({t:act.t,pts:[act.a,act.b]});act=null;draw()};
+    box.addEventListener('pointerup',up);box.addEventListener('pointercancel',up);
+    cap.addEventListener('input',()=>F().cap=cap.value.slice(0,120));
+    el.addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;
+      if(t.dataset.tool){tool=t.dataset.tool;$$('[data-tool]',el).forEach(b=>b.setAttribute('aria-pressed',b.dataset.tool===tool));return}
+      if(t.dataset.cf){fi=Math.max(0,Math.min(dg.frames.length-1,fi+(+t.dataset.cf)));sel=null;draw();return}
+      if(t.dataset.cadd!==undefined){snap();dg.frames.splice(fi+1,0,{objs:JSON.parse(JSON.stringify(F().objs)),lines:[],cap:''});fi++;draw();return}
+      if(t.dataset.cdelf!==undefined){if(dg.frames.length>1){snap();dg.frames.splice(fi,1);fi=Math.max(0,fi-1);draw()}return}
+      if(t.dataset.cundo!==undefined){const h=hist.pop();if(h){const o=JSON.parse(h);dg.frames=o.frames;fi=Math.min(fi,dg.frames.length-1);draw()}return}
+      if(t.dataset.cprev!==undefined){const tmp=document.createElement('div');box.replaceChildren(tmp);const n=document.createElement('span'),c=document.createElement('span');playDiagram(dg,tmp,n,c);setTimeout(()=>draw(),dg.frames.length*1700+400);return}
+      if(t.dataset.csave!==undefined){t.disabled=true;const o={...x,diagram:dg};
+        try{await api('saveDrill',{drill:o});const k=S.drills.findIndex(y=>y.id===o.id);S.drills[k]=o;closeSheet();toast('コート図を保存しました')}catch(er){t.disabled=false;toast('保存できませんでした')}}});
+    draw()},false);
+}
+
+/* ===== 共通 ===== */
+let onClose=null;
+function sheet(html,bind,closable=true,after){closeSheet(true);onClose=after||null;$('#layer').innerHTML=`<div class="scrim"><div class="sheet" role="dialog" aria-modal="true">${html}</div></div>`;
+  const sc=$('.scrim'),el=$('.sheet');sc.addEventListener('click',e=>{if(closable&&(e.target===sc||e.target.closest('[data-x]')))closeSheet()});bind&&bind(el)}
+function closeSheet(silent){$('#layer').innerHTML='';const f=onClose;onClose=null;if(!silent&&f)f()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#layer').innerHTML)closeSheet()});
+function confirmBox(msg,ok,fn){sheet(`<div class="sh-h"><h2>確認</h2></div><p>${esc(msg)}</p><div class="acts"><button class="btn danger" data-y>${esc(ok)}</button><button class="btn ghost" data-x>やめる</button></div>`,el=>el.addEventListener('click',e=>{if(e.target.closest('[data-y]')){closeSheet();fn()}}))}
+let tt;function toast(m){let t=$('.toast');if(!t){t=document.createElement('div');t.className='toast';t.setAttribute('role','status');document.body.appendChild(t)}t.textContent=m;t.style.display='';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',2200)}
+$('#menu').addEventListener('click',()=>sheet(`<div class="sh-h"><h2>設定</h2><button class="ib" data-x aria-label="閉じる">×</button></div><p>入室中の呼び名：<b>${esc(S.by)}</b></p><p class="note">変更は自動で保存され、スプレッドシートの変更履歴（log）に前の内容が残ります。</p>
+  <div class="acts"><button class="btn ghost" data-re>最新の内容を読み込む</button><button class="btn danger" data-out>退室する</button></div>`,
+  el=>el.addEventListener('click',e=>{if(e.target.closest('[data-out]')){closeSheet();logout()}if(e.target.closest('[data-re]')){closeSheet();loadAll()}})));
+function logout(msg){ls.del('cr.pass');ls.del('cr.cache');ls.del('cr.pending');S.pass='';$('#app').classList.add('hide');$('#login').classList.remove('hide');$('#lerr').textContent=msg||'';$('#ln').value=S.by}
+$('#lf').addEventListener('submit',async e=>{e.preventDefault();const b=$('#lbtn');b.disabled=true;b.textContent='確認中…';$('#lerr').textContent='';S.pass=$('#lp').value;S.by=$('#ln').value.trim();
+  try{await api('ping');ls.set('cr.pass',S.pass);ls.set('cr.by',S.by);enter()}catch(er){$('#lerr').textContent=er&&er.error==='bad_pass'?'合言葉が違います':(er&&er.error==='no_api'?'接続先が設定されていません':'接続できません。電波を確認してください')}
+  b.disabled=false;b.textContent='入室する'});
+async function enter(){$('#login').classList.add('hide');$('#app').classList.remove('hide');
+  try{const c=JSON.parse(ls.get('cr.cache')||'null');if(c){S.drills=c.drills||[];S.plans=c.plans||{};S.config=Object.assign({goals:{},schedule:{}},c.config||{})}}catch(e){}
+  takeDraft();
+  try{const pd=JSON.parse(ls.get('cr.pending')||'null');if(pd&&pd.date){S.cur=pd.date;S.draft=pd;S.grp=pd._g==='U8'?'U8':'U12';S.draft.review=S.draft.review||{};S.dirty=true;S.timer=setTimeout(save,1500)}}catch(e){}
+  render();sync('busy','読み込み中…');await loadAll()}
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+addEventListener('online',()=>{if(S.pass){if(S.dirty)save();else loadAll(true)}});
+setInterval(()=>{if(S.pass&&S.tab==='plan'&&S.draft&&S.draft.date===ymd(new Date())&&!isTyping()&&!drag&&!$('#layer').innerHTML)renderPlan()},60000);
+setInterval(()=>{if(S.pass&&document.visibilityState==='visible'&&!S.dirty&&!S.cdirty&&!S.saving&&!drag&&!$('#layer').innerHTML)loadAll(true)},30000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){if(S.dirty){clearTimeout(S.timer);save()}if(S.cdirty){clearTimeout(S.ctimer);saveConfig()}}});
+addEventListener('beforeunload',e=>{if(S.dirty||S.cdirty)e.preventDefault()});
+if(location.hostname==='localhost')window.__cr={S,goDate,ymd,fitTemplate,uid,changed};
+if(S.pass)enter();else{$('#login').classList.remove('hide');$('#ln').value=S.by}
+}
+</script>
+</body>
+</html>
