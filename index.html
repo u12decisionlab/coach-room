@@ -183,6 +183,12 @@ label.f.stg{display:flex;align-items:center;gap:6px}label.f.stg i{width:10px;hei
 .pre .wb{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}.pre .wb>.wband,.pre .wb>.note{flex:1 1 100%}.pre .wb input{flex:0 0 5.5em;min-width:5.5em;padding:0 6px;text-align:center}.wband{font-size:12.5px;font-weight:700;border-radius:8px;padding:3px 8px;background:var(--card2)}
 .wband.w2{background:#fff1c2;color:#6b4a00}.wband.w3{background:#ffd9c2;color:#7a2e00}.wband.w4{background:#d8365f;color:#fff}
 .seg.sm button{min-height:34px;font-size:13px}
+.seg.kind button[aria-pressed=true]{background:var(--paint);color:var(--chalk)}
+.pq{display:grid;grid-template-columns:2.6em 1fr;gap:6px 8px;align-items:center;margin-top:6px}.pq b{font-size:13px}.pq input{min-width:0}
+.chk{margin-top:8px;display:flex;flex-direction:column;gap:3px;font-size:12.5px;line-height:1.45}.chk div{display:grid;grid-template-columns:1.3em 1fr;gap:4px}.chk .ok{color:#1f7a4a}.chk .ng{color:#c0392b;font-weight:700}.chk .na{color:var(--mute)}
+.cnt{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}.cnt input{flex:0 0 4.2em;min-width:4.2em;padding:0 6px;text-align:center}.cnt .pct{font:700 20px/1 inherit;margin-left:4px}
+.rules{margin-top:8px;padding:8px 10px;background:var(--card2);border-radius:10px;font-size:12.5px;line-height:1.55}.rules p{margin:0 0 4px}.rules p:last-child{margin:0}
+.gtag{display:inline-block;background:var(--paint);color:var(--chalk);border-radius:5px;padding:2px 6px;font-size:11px;font-weight:700;margin-right:6px;vertical-align:1px}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
 .stats div{background:var(--paint);color:var(--chalk);border-radius:12px;padding:8px 10px;display:flex;align-items:baseline;gap:4px}
 .stats b{font-size:26px;line-height:1}.stats span{font-size:11px;opacity:.8}
@@ -461,21 +467,65 @@ function wbandHTML(v){const n=parseFloat(v);if(v===''||v==null||isNaN(n))return 
   const [c,t]=n>=31?['w4','31以上：運動は原則中止']:n>=28?['w3','厳重警戒：激しい運動はしない']:n>=25?['w2','警戒：休憩を多めに（激しい運動は約30分ごと）']:['','25未満：ふだんどおり、水分はこまめに'];
   return `<span class="wband ${c}" id="wband">${t}</span>`}
 function segRV(k,opts){const v=S.draft.review[k]||'';return `<div class="seg sm" role="group">${opts.map(o=>`<button data-act="rvset" data-k="${k}" data-v="${esc(o)}" aria-pressed="${v===o}">${esc(o)}</button>`).join('')}</div>`}
-function preHTML(d){const r=d.review;return `<div class="card review pre" style="margin-top:14px"><h2>練習前チェック</h2><p class="sub">始める前に1分。第0章の最低基準です。</p>
+function preHTML(d){const r=d.review;return `<div class="card review pre" style="margin-top:14px"><h2>${isGame(d)?'試合前チェック（安全）':'練習前チェック'}</h2><p class="sub">始める前に1分。第0章の最低基準です。</p>
   <div class="row"><span>暑さ指数</span><div class="wb"><input type="number" inputmode="decimal" step="0.1" data-rv="wbgt" value="${esc(r.wbgt)}" aria-label="暑さ指数（WBGT）">${wbandHTML(r.wbgt)}</div></div>
   <div class="row"><span>痛み・体調</span>${segRV('pain',['なし','あり'])}</div>
   ${r.pain==='あり'?`<div class="row"><span>人数</span><div class="wb"><input type="number" inputmode="numeric" min="1" data-rv="painN" value="${esc(r.painN)}" aria-label="痛みを申し出た人数"><span class="note">人（名前は書かず、口頭で引き継ぐ）</span></div></div>`:''}
   <div class="row"><span>着地の準備運動</span>${segRV('warm',['した','していない'])}</div>
-  <div class="row"><span>低学年</span>${segRV('low',['全部','前半のみ'])}</div></div>`}
+  ${isGame(d)?'':`<div class="row"><span>低学年</span>${segRV('low',['全部','前半のみ'])}</div>`}</div>`}
+/* ===== 試合カード（第0章の下） ===== */
+const isGame=p=>!!(p&&p.review&&p.review.kind==='試合');
+const FOCUS={'①':'①ヘルプを見た判断','②':'②寄られてもピックアップせずかわす','③':'③サイドへ向ける・悪いシュートを打たせる'};
+const nums=v=>[...new Set(String(v||'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).split(/[^0-9]+/).filter(Boolean))];
+function ruleCheck(r){const q=[1,2,3,4].map(i=>nums(r['pq'+i])),reg=parseInt(r.reg,10),out=[];
+  if(!q[0].length&&!q[1].length&&!q[2].length)return out;
+  q.forEach((a,i)=>{if(a.length&&a.length!==5)out.push(['ng',`Q${i+1}が${a.length}人です（5人）`])});
+  const s3=new Set([...q[0],...q[1],...q[2]]),need=reg>=10?10:reg>=8?reg:0;
+  if(!need)out.push(['na','登録人数を入れると「1Q以上出た人数」を確かめます']);
+  else out.push([s3.size>=need?'ok':'ng',`Q3までに1Q以上出た人：${s3.size}人（必要 ${need}人${reg>=10?'以上':'＝全員'}）`]);
+  const three=q[0].filter(n=>q[1].includes(n)&&q[2].includes(n));
+  out.push([three.length?'ng':'ok',three.length?`Q1〜Q3を続けて出ている：${three.map(n=>'#'+n).join('、')}`:'Q1〜Q3を3Q続けて出る選手はいない']);
+  return out}
+function chkHTML(r){const c=ruleCheck(r);return c.length?`<div class="chk" id="chk">${c.map(([k,t])=>`<div class="${k}"><span>${k==='ok'?'✓':k==='ng'?'！':'・'}</span><span>${esc(t)}</span></div>`).join('')}</div>`:'<div class="chk" id="chk"><div class="na"><span>・</span><span>Q1〜Q3を入れると自動で確かめます</span></div></div>'}
+function pctHTML(r){const a=parseInt(r.cOk,10),b=parseInt(r.cAll,10);return `<span class="pct num" id="pct">${b>0&&a>=0?Math.round(a/b*100)+'%':''}</span>`}
+function gameHTML(d){const r=d.review,past=d.date<=ymd(new Date());return `
+  <div class="card review pre" style="margin-top:14px"><h2>試合カード（表・試合前1分）</h2><p class="sub">選手名は書かず、背番号で書きます。</p>
+   <label class="f">試合の種類（9-4）</label>${segRV('gtype',['公式戦','準備試合','確認試合','育成試合'])}
+   <label class="f">今日数える行動（1つ・期の主目標から）</label><div class="seg sm" role="group" style="grid-auto-flow:row">${Object.entries(FOCUS).map(([k,t])=>`<button data-act="rvset" data-k="focus" data-v="${k}" aria-pressed="${r.focus===k}" style="text-align:left;padding:0 10px">${esc(t)}</button>`).join('')}</div>
+   <div class="row"><span>撮影（三脚）</span>${segRV('cam',['立てた','なし'])}</div>
+   <label class="f">出場表（背番号をスペース区切りで）</label>
+   <div class="row" style="margin-top:4px"><span>登録人数</span><div class="wb"><input type="number" inputmode="numeric" min="5" max="15" data-rv="reg" value="${esc(r.reg)}" aria-label="登録人数"><span class="note" style="flex:0 0 auto">人</span></div></div>
+   ${[1,2,3,4].map(i=>`<div class="pq"><b>Q${i}</b><input type="text" inputmode="numeric" data-rv="pq${i}" value="${esc(r['pq'+i])}" placeholder="例：4 5 7 9 11" aria-label="Q${i}に出る背番号"></div>`).join('')}
+   ${chkHTML(r)}
+   <div class="rules"><p><b>出場ルール</b>【JBA ミニバス適用規則の相違点 4-2-1】</p><p>Q1〜Q3の交代はインターバルとハーフタイムだけ。満たせないと没収試合（20-0）。大会要項も先に見る。</p></div>
+  </div>
+  <div class="card review" style="margin-top:14px"><h2>試合中に覚えておくこと</h2><div class="rules" style="margin-top:4px">
+   <p>タイムアウトは各Q1回・45秒。「事実1つ＋次の行動1つ」。【U12改正9】</p>
+   <p>ゾーンは使えない（M3個で失格）。トラップはボール保持者だけ、終わったらすぐマッチアップ。【U12改正20／伝達事項②③④】</p>
+   <p>けが：15秒ほどで続けられなければ交代、出血は交代。【U12改正2】頭を打って脳振盪が疑われたら、その日は戻さない。</p>
+   <p>暑い日は、Q間とハーフタイムに必ず休憩と水分。</p></div></div>
+  <div class="card review" style="margin-top:14px"><h2>試合カード（裏・映像を見て数える）</h2><p class="sub">${past?'数えるのは映像を見てから。判断の正誤と結果の成否は分けて。':'試合が終わったら書き込めます。'}</p>
+   <label class="f">${r.focus?esc(FOCUS[r.focus]):'今日数えた行動'}</label>
+   <div class="cnt">成功<input type="number" inputmode="numeric" min="0" data-rv="cOk" value="${esc(r.cOk)}" aria-label="成功">／場面<input type="number" inputmode="numeric" min="0" data-rv="cAll" value="${esc(r.cAll)}" aria-label="場面">${pctHTML(r)}</div>
+   ${r.focus==='②'?`<label class="f">バックコートの運びのターンオーバー（目標：1試合1回以下）</label><div class="cnt"><input type="number" inputmode="numeric" min="0" data-rv="to" value="${esc(r.to)}" aria-label="ターンオーバー">回</div>`:''}
+   <label class="f" for="gfn">すぐ直すこと（1つ）</label><textarea id="gfn" data-rv="fixNow" rows="1">${esc(r.fixNow)}</textarea>
+   <label class="f" for="gfx">次の試合までに直すこと（1〜2個）</label><textarea id="gfx" data-rv="fixNext">${esc(r.fixNext)}</textarea>
+   <label class="f" for="gcr">大会のあとへ持ち越すこと</label><textarea id="gcr" data-rv="carry" rows="1">${esc(r.carry)}</textarea>
+   <label class="f">出場ルール</label>${segRV('ruleOk',['守れた','守れなかった'])}
+   <label class="f">安全メモ（けが・頭部打撲・暑さ）</label>${segRV('safe',['なし','あり'])}
+   ${r.safe==='あり'?`<textarea id="rs" data-rv="safeNote" placeholder="何が起きて、どう対応したか">${esc(r.safeNote)}</textarea>`:''}
+   <label class="f" for="rh">次の指導者へ（事実→解釈→次の行動）</label><textarea id="rh" data-rv="hand">${esc(r.hand)}</textarea>
+   <p class="note" style="margin-top:8px">選手の名前など、個人が分かることは書かないでください。</p></div>`}
 function renderPlan(){
   if(S.tab!=='plan')return; const d=S.draft,t=total(d),tg=span(d.start,d.end);
-  const past=d.date<=ymd(new Date());
+  const past=d.date<=ymd(new Date()),gm=isGame(d);
   $('#main').innerHTML=`<div class="plan"><section>
    <div class="dhead"><button class="ib" data-act="prev" aria-label="前の日">‹</button><div class="mid"><div class="eyebrow">${WD[parse(d.date).getDay()]}曜日</div><div class="num">${parse(d.date).getMonth()+1}/${parse(d.date).getDate()}</div></div><button class="ib" data-act="next" aria-label="次の日">›</button></div>
-   <div class="seg" role="group" aria-label="学年グループ" style="margin-top:6px">${['U12','U8'].map(k=>`<button data-act="grp" data-v="${k}" aria-pressed="${(d._g||'U12')===k}">${GRP[k]}${(k!==(d._g||'U12')&&d.g8&&d.g8.blocks&&d.g8.blocks.length)?' ●':''}</button>`).join('')}</div>
+   <div class="seg kind" role="group" aria-label="この日" style="margin-top:6px"><button data-act="kind" data-v="" aria-pressed="${!gm}">練習</button><button data-act="kind" data-v="試合" aria-pressed="${gm}">試合</button></div>
+   ${gm?'':`<div class="seg" role="group" aria-label="学年グループ" style="margin-top:6px">${['U12','U8'].map(k=>`<button data-act="grp" data-v="${k}" aria-pressed="${(d._g||'U12')===k}">${GRP[k]}${(k!==(d._g||'U12')&&d.g8&&d.g8.blocks&&d.g8.blocks.length)?' ●':''}</button>`).join('')}</div>`}
    <div class="timebox"><input type="time" id="pst" value="${esc(d.start)}" aria-label="開始"><span class="note">–</span><input type="time" id="pen" value="${esc(d.end)}" aria-label="終了"><span class="note" id="tgt">${tg?tg+'分':''}</span></div>
-   <input type="text" id="ptitle" style="margin-top:10px;font-weight:700" placeholder="今日のテーマ（例：キャッチ前に守備者を見る）" value="${esc(d.title)}">
-   <div class="bar" id="tl" style="background:var(--card2)">${barHTML(d)}</div>
+   <input type="text" id="ptitle" style="margin-top:10px;font-weight:700" placeholder="${gm?'大会名・相手（例：地区大会 1回戦）':'今日のテーマ（例：キャッチ前に守備者を見る）'}" value="${esc(d.title)}">
+   ${gm?preHTML(d)+gameHTML(d)+`<label class="f" for="pmemo">メモ</label><textarea id="pmemo">${esc(d.memo)}</textarea>`:`<div class="bar" id="tl" style="background:var(--card2)">${barHTML(d)}</div>
    <div class="meter ${tg&&t>tg?'over':''}" id="mt"><span>組んだ時間 <b class="num" id="tt">${t}</b> 分</span><span>${tg?`練習時間 ${tg}分${t>tg?'・オーバー':t<tg?`・あと${tg-t}分`:'・ぴったり'}`:''}</span></div>
    <div id="lvm">${lvBar(d)}${abilRow(d)}</div>
    ${preHTML(d)}
@@ -492,7 +542,7 @@ function renderPlan(){
     <label class="f">安全メモ（けが・頭を打った・暑さ）</label>${segRV('safe',['なし','あり'])}
     ${d.review.safe==='あり'?`<textarea id="rs" data-rv="safeNote" placeholder="何が起きて、どう対応したか">${esc(d.review.safeNote)}</textarea>`:''}
     <label class="f" for="rh">次の指導者へ（事実→解釈→次の行動）</label><textarea id="rh" data-rv="hand">${esc(d.review.hand)}</textarea>
-    <p class="note" style="margin-top:8px">選手の名前など、個人が分かることは書かないでください。</p></div>
+    <p class="note" style="margin-top:8px">選手の名前など、個人が分かることは書かないでください。</p></div>`}
    <p class="note" style="margin-top:10px">${d.by?`最終更新：${esc(d.by)}`:''}</p>
    ${d.rev?'<div class="acts"><button class="btn danger sm" data-act="delplan">この日の計画を消す</button></div>':''}
   </section>${trayHTML()}</div>`;
@@ -517,7 +567,7 @@ function blockHTML(b,i){const c=blkColor(b.name),sum=inner(b),pct=Math.min(100,b
 function itemHTML(it,i,j){return `<div class="it ${it.skip?'skip':''}" data-b="${i}" data-i="${j}"><button class="grip" data-drag="item" aria-label="つかんで移動">⠿</button>
   <button style="border:0;background:none;text-align:left;padding:0" data-open="${esc(it.d||'')}" data-b="${i}" data-i="${j}"><div class="nm">${esc(it.name)}</div><div class="nt">${it.skip?'今日はやらなかった・':''}${esc(it.note||'タップでメモ・入れ替え・詳しい内容')}</div></button>
   <div class="r"><input class="mn" type="number" inputmode="numeric" min="0" max="120" value="${+it.min||0}" data-imin="${i}-${j}" aria-label="分"><span class="note">分</span><button class="x" data-del="${i}-${j}" aria-label="外す">×</button></div></div>`}
-function updateMeters(){const d=S.draft,t=total(d),tg=span(d.start,d.end);const lm=$('#lvm');if(lm)lm.innerHTML=lvBar(d)+abilRow(d);
+function updateMeters(){if(!$('#tl'))return;const d=S.draft,t=total(d),tg=span(d.start,d.end);const lm=$('#lvm');if(lm)lm.innerHTML=lvBar(d)+abilRow(d);
   $('#tl').innerHTML=barHTML(d);$('#tt').textContent=t;$('#tgt').textContent=tg?tg+'分':'';
   const m=$('#mt');m.classList.toggle('over',!!(tg&&t>tg));m.lastElementChild.textContent=tg?`練習時間 ${tg}分${t>tg?'・オーバー':t<tg?`・あと${tg-t}分`:'・ぴったり'}`:'';
   d.blocks.forEach((b,i)=>{const el=$(`.blk[data-b="${i}"]`);if(!el)return;const sum=inner(b);el.style.setProperty('--c',blkColor(b.name));
@@ -543,6 +593,7 @@ $('#main').addEventListener('click',e=>{
   if(a==='tpl7'){d.blocks=fig7Template(span(d.start,d.end));changed();return}
   if(a==='tpl'){d.blocks=fitTemplate(span(d.start,d.end));changed();return}
   if(a==='tplwd'||a==='tplwe'){d.blocks=cardTemplate(a==='tplwd'?'wd':'we');changed();return}
+  if(a==='kind'){d.review.kind=t.dataset.v;if(!t.dataset.v)delete d.review.kind;changed();scrollTo(0,0);return}
   if(a==='rvset'){const k=t.dataset.k;d.review[k]=d.review[k]===t.dataset.v?'':t.dataset.v;changed();return}
   if(a==='copy'){const s0=S.plans[t.dataset.from],src=(d._g==='U8'&&g8has(s0))?s0.g8:s0;d.blocks=JSON.parse(JSON.stringify(src.blocks));d.blocks.forEach(b=>{b.id=uid();b.items.forEach(i=>i.id=uid())});d.title=src.title||'';changed();toast(`${fmtDate(t.dataset.from)}の練習をコピーしました`);return}
   if(a==='delplan'){confirmBox(`${fmtDate(d.date)}の計画を消しますか？変更履歴には残ります。`,'消す',()=>{d.blocks=[];d.title='';d.memo='';d.review={};changed()});return}
@@ -555,7 +606,9 @@ $('#main').addEventListener('click',e=>{
 $('#main').addEventListener('input',e=>{
   if(S.tab!=='plan')return;const t=e.target,d=S.draft;
   if(t.id==='ptitle')d.title=t.value;else if(t.id==='pmemo')d.memo=t.value;else if(t.id==='pst')d.start=t.value;else if(t.id==='pen')d.end=t.value;
-  else if(t.dataset.rv){d.review[t.dataset.rv]=t.value;if(t.dataset.rv==='wbgt'){const w=$('#wband');if(w)w.outerHTML=wbandHTML(t.value)}}
+  else if(t.dataset.rv){d.review[t.dataset.rv]=t.value;if(t.dataset.rv==='wbgt'){const w=$('#wband');if(w)w.outerHTML=wbandHTML(t.value)}
+    if(/^(pq\d|reg)$/.test(t.dataset.rv)){const c=$('#chk');if(c)c.outerHTML=chkHTML(d.review)}
+    if(/^c(Ok|All)$/.test(t.dataset.rv)){const c=$('#pct');if(c)c.outerHTML=pctHTML(d.review)}}
   else if(t.dataset.bname!==undefined)d.blocks[t.dataset.bname].name=t.value;
   else if(t.dataset.imin){const [i,j]=t.dataset.imin.split('-').map(Number);d.blocks[i].items[j].min=Math.max(0,Math.min(120,+t.value||0))}
   else return; changed(false);
@@ -644,21 +697,24 @@ document.addEventListener('contextmenu',e=>{if(e.target.closest('.dc'))e.prevent
 /* ===== 記録 ===== */
 function recText(p){return [p.title,p.memo,...Object.values(p.review||{}),...allBlocks(p).flatMap(b=>[b.name,...b.items.map(i=>i.name+' '+(i.note||''))]),p.g8&&p.g8.title||''].join(' ').toLowerCase()}
 function recCard(k){const p=S.plans[k],d=parse(k),c=p.status==='cancel',rv=p.review||{};
+  if(isGame(p)){const a=parseInt(rv.cOk,10),b=parseInt(rv.cAll,10);return `<button class="rec" data-go="${k}"><div class="rh"><span class="num rd">${d.getMonth()+1}/${d.getDate()}</span><span class="note">${WD[d.getDay()]}曜</span><b class="rt"><span class="gtag">試合</span>${esc(p.title||'大会名未設定')}</b><span class="num rm">${b>0?Math.round(a/b*100)+'<small>%</small>':''}</span></div>
+  <p class="rv">${rv.gtype?`<span>種類</span>${esc(rv.gtype)}　`:''}${rv.focus?`<span>数えた</span>${esc(FOCUS[rv.focus]||rv.focus)}${b>0?`（${a}/${b}）`:''}`:''}${rv.to?`　<span>TO</span>${esc(rv.to)}回`:''}</p>
+  ${rv.ruleOk==='守れなかった'?'<p class="rv"><span>出場</span>ルールを守れなかった</p>':''}${rv.safe==='あり'?`<p class="rv"><span>安全</span>${esc(rv.safeNote||'あり')}</p>`:''}${rv.fixNext||rv.fixNow?`<p class="rv">${rv.fixNow?`<span>すぐ</span>${esc(rv.fixNow)}`:''}${rv.fixNext?`${rv.fixNow?'<br>':''}<span>次へ</span>${esc(rv.fixNext)}`:''}</p>`:''}</button>`}
   return `<button class="rec ${c?'cancel':''}" data-go="${k}"><div class="rh"><span class="num rd">${d.getMonth()+1}/${d.getDate()}</span><span class="note">${WD[d.getDay()]}曜${p.start?' '+esc(p.start):''}</span><b class="rt">${esc(p.title||'テーマ未設定')}</b><span class="num rm">${c?'中止':total(p)+'<small>分</small>'}</span></div>
   ${c?'':`<div class="rb">${p.blocks.filter(b=>b.items.length||b.min).map(b=>`<div><i style="background:${blkColor(b.name)}"></i><span class="bn">${esc(b.name)}</span><span>${b.items.filter(i=>!i.skip).length?b.items.filter(i=>!i.skip).map(i=>esc(i.name)).join('、'):'<span class="note">ドリルなし</span>'}</span></div>`).join('')}</div>
   ${g8has(p)?`<div class="rb g8"><div style="grid-template-columns:1fr"><b>U9グループ${p.g8.title?'　'+esc(p.g8.title):''}</b></div>${p.g8.blocks.filter(b=>b.items.length||b.min).map(b=>`<div><i style="background:${blkColor(b.name)}"></i><span class="bn">${esc(b.name)}</span><span>${b.items.filter(i=>!i.skip).map(i=>esc(i.name)).join('、')||'<span class="note">ドリルなし</span>'}</span></div>`).join('')}</div>`:''}
   ${rv.safe==='あり'?`<p class="rv"><span>安全</span>${esc(rv.safeNote||'あり')}</p>`:''}${rv.next||rv.issue?`<p class="rv">${rv.issue?`<span>課題</span>${esc(rv.issue)}`:''}${rv.next?`${rv.issue?'<br>':''}<span>次へ</span>${esc(rv.next)}`:''}</p>`:''}`}</button>`}
 function renderRec(){const today=ymd(new Date()),q=(S.rq||'').trim().toLowerCase();
-  const all=Object.keys(S.plans).filter(k=>k<=today&&S.plans[k].blocks.length).sort().reverse();
+  const all=Object.keys(S.plans).filter(k=>k<=today&&(S.plans[k].blocks.length||isGame(S.plans[k]))).sort().reverse();
   const years=[...new Set(all.map(k=>k.slice(0,4)))];if(!S.ry||!years.includes(S.ry))S.ry=years[0]||today.slice(0,4);
   const list=all.filter(k=>(q?true:k.startsWith(S.ry))&&(!q||recText(S.plans[k]).includes(q)));
-  const done=list.filter(k=>S.plans[k].status!=='cancel'),mins=done.reduce((a,k)=>a+total(S.plans[k]),0),ly=q?[]:aroundLastYear(today,14);
+  const games=list.filter(k=>isGame(S.plans[k])),done=list.filter(k=>S.plans[k].status!=='cancel'&&!isGame(S.plans[k])),mins=done.reduce((a,k)=>a+total(S.plans[k]),0),ly=q?[]:aroundLastYear(today,14);
   const months={};list.forEach(k=>(months[k.slice(0,7)]||(months[k.slice(0,7)]=[])).push(k));
   return `<div class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="text" id="rq" placeholder="ドリル名・テーマ・振り返りで探す" value="${esc(S.rq||'')}"></div>
   ${q?'':`<div class="chips">${years.map(y=>`<button class="chip" data-ry="${y}" aria-pressed="${S.ry===y}">${y}年</button>`).join('')}</div>`}
-  <div class="stats"><div><b class="num">${done.length}</b><span>回</span></div><div><b class="num">${Math.round(mins/6)/10}</b><span>時間</span></div><div><b class="num">${new Set(done.flatMap(k=>S.plans[k].blocks.flatMap(b=>b.items.map(i=>i.d||i.name)))).size}</b><span>種類</span></div></div>
+  <div class="stats"><div><b class="num">${done.length}</b><span>回${games.length?`＋試合${games.length}`:''}</span></div><div><b class="num">${Math.round(mins/6)/10}</b><span>時間</span></div><div><b class="num">${new Set(done.flatMap(k=>S.plans[k].blocks.flatMap(b=>b.items.map(i=>i.d||i.name)))).size}</b><span>種類</span></div></div>
   ${ly.length?`<h2 class="rsec">1年前の今ごろ</h2><div class="recs">${ly.map(recCard).join('')}</div>`:''}
-  ${list.length?Object.entries(months).map(([m,ks])=>`<h2 class="rsec">${+m.slice(5)}月 <span class="note">${ks.filter(k=>S.plans[k].status!=='cancel').length}回</span></h2><div class="recs">${ks.map(recCard).join('')}</div>`).join('')
+  ${list.length?Object.entries(months).map(([m,ks])=>`<h2 class="rsec">${+m.slice(5)}月 <span class="note">${ks.filter(k=>S.plans[k].status!=='cancel'&&!isGame(S.plans[k])).length}回${ks.some(k=>isGame(S.plans[k]))?`・試合${ks.filter(k=>isGame(S.plans[k])).length}`:''}</span></h2><div class="recs">${ks.map(recCard).join('')}</div>`).join('')
    :`<p class="note" style="margin-top:14px">${q?'見つかりませんでした。':'練習を組んだ日が過ぎると、ここに記録としてたまります。'}</p>`}`}
 function pastPicker(){let q='';const draw=()=>{const ks=pastKeys().filter(k=>!q||recText(S.plans[k]).includes(q)).slice(0,60);
   return ks.length?ks.map(k=>`<button class="lrow" data-pk="${k}"><span class="d num">${parse(k).getMonth()+1}/${parse(k).getDate()}<small>${parse(k).getFullYear()}</small></span><span><b>${esc(S.plans[k].title||'テーマ未設定')}</b><span class="mbar">${barHTML(S.plans[k])}</span></span><span class="m num">${total(S.plans[k])}</span></button>`).join(''):'<p class="note">見つかりませんでした。</p>'};
