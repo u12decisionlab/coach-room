@@ -756,7 +756,7 @@ $('#main').addEventListener('click',e=>{if(S.tab!=='drills')return;const t=e.tar
   if(t.dataset.cat!==undefined){S.cat=t.dataset.cat;renderDrills();return}if(t.dataset.lv!==undefined){S.lv=t.dataset.lv;renderDrills();return}if(t.dataset.du8!==undefined){S.du8=!S.du8;renderDrills();return}if(t.dataset.dab!==undefined){S.dab=t.dataset.dab;renderDrills();return}if(t.dataset.newdrill!==undefined){drillForm(null);return}
   if(t.dataset.dd){const x=S.drills.find(y=>y.id===t.dataset.dd);
     sheet(`<div class="sh-h"><h2>${esc(x.name)}</h2><button class="ib" data-x aria-label="閉じる">×</button></div><span class="chip" style="--c:${catColor(x.cat)}"><i></i>${esc(x.cat)}</span> ${lvTag(x)}${abilOf(x).map(a=>`<span class="lv" style="--l:${x.abil&&x.abil.length?'#5b6b7a':'#a7b0b8'}">${esc(a)}</span>`).join('')} <span class="note">${esc(useTxt(usage()[x.id]))}</span>${(()=>{const dd=drillDates(x.id);return dd.length?`<div class="dates"><span class="note">やった日</span>${dd.slice(0,12).map(k=>`<button class="chip" data-gd="${k}">${k.slice(0,4)!==ymd(new Date()).slice(0,4)?k.slice(2,4)+'/':''}${+k.slice(5,7)}/${+k.slice(8)}</button>`).join('')}${dd.length>12?`<span class="note">ほか${dd.length-12}回</span>`:''}</div>`:''})()}${courtView(x).replace('data-cplay',`data-cplay="${esc(x.id)}"`)}${drillBody(x)}
-     <div class="acts"><button class="btn ball" data-put>${esc(fmtDate(S.cur))}の練習に入れる</button><button class="btn ghost" data-ed>編集</button><button class="btn ghost" data-court>${x.diagram?'コート図を編集':'コート図を作る'}</button>${/^my-/.test(x.id)?'<button class="btn danger" data-rm>削除</button>':''}</div>`,
+     <div class="acts"><button class="btn ball" data-put>${esc(fmtDate(S.cur))}の練習に入れる</button><button class="btn ghost" data-ed>編集</button>${x.diagram&&x.diagram.v===2?'':`<button class="btn ghost" data-court>${x.diagram?'コート図を編集':'コート図を作る'}</button>`}${/^my-/.test(x.id)?'<button class="btn danger" data-rm>削除</button>':''}</div>`,
     el=>el.addEventListener('click',ev=>{
       if(ev.target.closest('[data-put]')){closeSheet();S.tab='plan';takeDraft();render();if(!S.draft.blocks.length){S.draft.blocks=fitTemplate(span(S.draft.start,S.draft.end));changed()}choose(x)}
       const gd=ev.target.closest('[data-gd]');if(gd){closeSheet();goDate(gd.dataset.gd);return}
@@ -844,18 +844,52 @@ $('#main').addEventListener('change',e=>{if(S.tab!=='grow')return;const t=e.targ
   for(let i=0;i<7;i++)if(!sc[i])sc[i]={on:false};cchanged();renderGrow()});
 
 /* ===== コート図（作成・再生） ===== */
-const COURT=`<g fill="none" stroke="currentColor" stroke-width=".8" opacity=".55"><rect x="4" y="4" width="142" height="132"/><path d="M4 136h142"/><path d="M50.5 4v58h49V4"/><circle cx="75" cy="62" r="18"/><path d="M8 4v18M142 4v18M8 22a67 67 0 0 0 134 0"/><path d="M66 12h18"/><circle cx="75" cy="16" r="2.4"/><path d="M57 136a18 18 0 0 1 36 0"/></g>`;
-const OBJ={o:{c:'#ff6a2b',l:'攻'},x:{c:'#123e31',l:'守'},c:{c:'#e8a317',l:'コーン'},b:{c:'#c2561b',l:'ボール'}};
+const COURT=`<g fill="none" stroke="currentColor" stroke-width=".8" opacity=".55"><rect x="4" y="4" width="142" height="132"/><path d="M4 136h142"/><path d="M50.5 4v58h49V4"/><circle cx="75" cy="62" r="18"/><path d="M66 12h18"/><circle cx="75" cy="16" r="2.4"/><path d="M57 136a18 18 0 0 1 36 0"/></g>`;
+const OBJ={o:{c:'#17407a',l:'攻'},x:{c:'#d23a32',l:'守'},c:{c:'#e8a317',l:'コーン'},b:{c:'#c2561b',l:'ボール'}};
 function objSVG(o,sel){
   if(o.t==='c')return `<g data-oid="${o.id}" transform="translate(${o.x} ${o.y})"><path d="M0 -5L4.5 4H-4.5Z" fill="#e8a317" stroke="#0004" stroke-width=".5"/>${sel?'<circle r="8" fill="none" stroke="#2b7de9" stroke-width="1"/>':''}</g>`;
   if(o.t==='b')return `<g data-oid="${o.id}" transform="translate(${o.x} ${o.y})"><circle r="3" fill="#ff6a2b" stroke="#15191a" stroke-width=".6"/><path d="M-3 0h6M0-3v6" stroke="#15191a" stroke-width=".5"/>${sel?'<circle r="7" fill="none" stroke="#2b7de9" stroke-width="1"/>':''}</g>`;
-  const d=OBJ[o.t];return `<g data-oid="${o.id}" transform="translate(${o.x} ${o.y})"><circle r="5.2" fill="${o.t==='o'?d.c:'#fffdf8'}" stroke="${d.c}" stroke-width="1.4"/><text y="2.2" text-anchor="middle" font-size="6.2" font-weight="900" fill="${o.t==='o'?'#fff':d.c}" font-family="Barlow Condensed,sans-serif">${o.t==='x'?'X':''}${esc(o.n||'')}</text>${sel?'<circle r="8.5" fill="none" stroke="#2b7de9" stroke-width="1"/>':''}</g>`}
+  const d=OBJ[o.t];return `<g data-oid="${o.id}" transform="translate(${o.x} ${o.y})"><circle r="5.2" fill="${d.c}" stroke="#fff" stroke-width="1.2"/><text y="2.2" text-anchor="middle" font-size="6.2" font-weight="900" fill="#fff" font-family="Barlow Condensed,sans-serif">${o.t==='x'?'X':''}${esc(o.n||'')}</text>${sel?'<circle r="8.5" fill="none" stroke="#2b7de9" stroke-width="1"/>':''}</g>`}
 function lineSVG(l,i){const [[x1,y1],[x2,y2]]=l.pts,dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,ex=x2-ux*4,ey=y2-uy*4;
   let path;if(l.t==='drib'){const n=Math.max(2,Math.floor((L-4)/4));path=`M${x1} ${y1}`;for(let k=1;k<=n;k++){const t=k/n*(L-4),s=(k%2?2:-2);path+=` L${x1+ux*t-uy*s} ${y1+uy*t+ux*s}`}path+=` L${ex} ${ey}`}else path=`M${x1} ${y1}L${ex} ${ey}`;
-  const col=l.t==='pass'?'#2b7de9':l.t==='drib'?'#ff6a2b':'#15191a';
+  const col='#10223a';
   return `<g data-lid="${i}"><path d="${path}" fill="none" stroke="${col}" stroke-width="1.3" ${l.t==='pass'?'stroke-dasharray="3 2.2"':''} stroke-linejoin="round"/><path d="M${x2} ${y2}L${ex-uy*2.6} ${ey+ux*2.6}L${ex+uy*2.6} ${ey-ux*2.6}Z" fill="${col}"/><path d="${path}" stroke="transparent" stroke-width="7" fill="none"/></g>`}
 function frameSVG(f,opt={}){return `<svg viewBox="0 0 150 140" style="width:100%;display:block;background:#f3dfbf;border-radius:14px;color:#15191a;touch-action:none" ${opt.id?`id="${opt.id}"`:''}>${COURT}${(f.lines||[]).map(lineSVG).join('')}${f.objs.map(o=>objSVG(o,o.id===opt.sel)).join('')}</svg>`}
-function courtView(x){const dg=x.diagram;if(!dg||!dg.frames||!dg.frames.length)return '';
+/* ===== コート図 v2（ミニバス実寸 28×15m・攻めは上。運びの設計ページと同じ描き方） ===== */
+let CV2N=0;
+function cv2Court(){const id='cvg'+(++CV2N);let pl='';for(let x=0.75;x<15;x+=0.75)pl+=`M${x} 0V28`;
+  const W='#fff',end=e=>{const yb=e?22.2:0,fy=e?22.2:5.8,by=e?26.8:1.2,ry=e?26.425:1.575;return `<rect x="5.05" y="${yb}" width="4.9" height="5.8" fill="#1f4e8c" fill-opacity=".88" stroke="${W}" stroke-width=".05"/><path d="M5.7 ${fy}A1.8 1.8 0 0 ${e?1:0} 9.3 ${fy}" fill="none" stroke="${W}" stroke-width=".05"/><path d="M5.7 ${fy}A1.8 1.8 0 0 ${e?0:1} 9.3 ${fy}" fill="none" stroke="${W}" stroke-width=".05" stroke-dasharray=".3 .25"/><path d="M6.6 ${by}H8.4" stroke="#f4f4f4" stroke-width=".09"/><circle cx="7.5" cy="${ry}" r=".225" fill="none" stroke="#ff6a00" stroke-width=".07"/>`};
+  return `<defs><linearGradient id="${id}" x1="0" x2="1"><stop offset="0" stop-color="#e2b77d"/><stop offset=".5" stop-color="#d9a96b"/><stop offset="1" stop-color="#e5bd86"/></linearGradient></defs><rect x="-.9" y="-.9" width="16.8" height="29.8" fill="#8a6040"/><rect width="15" height="28" fill="url(#${id})"/><path d="${pl}" stroke="#b9874e" stroke-width=".02" opacity=".5"/>${end(0)}${end(1)}<g fill="none" stroke="${W}" stroke-width=".05"><rect width="15" height="28"/><path d="M0 14H15"/></g><circle cx="7.5" cy="14" r="1.8" fill="#1f4e8c" fill-opacity=".88" stroke="${W}" stroke-width=".05"/><text x="15.45" y="7" fill="#fff" font-size=".42" text-anchor="middle" transform="rotate(90 15.45 7)">フロントコート ↑ 攻める方向</text><text x="15.45" y="21" fill="#fff" font-size=".42" text-anchor="middle" transform="rotate(90 15.45 21)">バックコート</text>`}
+const CV2VB={full:'-0.9 -0.9 16.8 29.8',front:'-0.9 -0.9 16.8 15.9',back:'-0.9 13.1 16.8 15.8'};
+function cv2Frames(dg){const o=[];let p={},b=null;for(const f of dg.frames){p={...p,...f.p};if(f.b)b=f.b;o.push({p:{...p},b,cap:f.cap||''})}return o}
+const cv2Y=y=>28-y;
+function cv2Tok(id,x,y,op){const d=id[0]==='x',l=d?(id==='x'?'X':'X'+id.slice(1)):id;return `<g transform="translate(${x} ${cv2Y(y)})" opacity="${op==null?1:op}"><circle r=".56" cx=".08" cy=".1" fill="#000" opacity=".22"/><circle r=".56" fill="${d?'#d23a32':'#17407a'}" stroke="#fff" stroke-width=".07"/><text text-anchor="middle" dominant-baseline="central" fill="#fff" font-size="${d&&l.length>1?.46:.6}" font-weight="900">${esc(l)}</text></g>`}
+function cv2Ball(x,y){return `<g transform="translate(${x} ${cv2Y(y)})"><circle r=".27" fill="#f07a1a" stroke="#5a2a00" stroke-width=".04"/><path d="M-.27 0H.27M0 -.27V.27" stroke="#5a2a00" stroke-width=".03"/></g>`}
+function cv2Arrow(a,b0,col,kind){const dx=b0[0]-a[0],dy=b0[1]-a[1],n=Math.hypot(dx,dy)||1,ux=dx/n,uy=dy/n,b=[b0[0]-ux*.62,b0[1]-uy*.62],L=n-.62,hx=b[0]-ux*.38,hy=b[1]-uy*.38;
+  let d=`M${a[0]} ${cv2Y(a[1])}`;if(kind==='drib'){const m=Math.max(4,Math.round(L/.45));for(let i=1;i<=m;i++){const s=(L-.4)*i/m,o=i===m?0:(i%2?.22:-.22);d+=`L${a[0]+ux*s-uy*o} ${cv2Y(a[1]+uy*s)-ux*o}`}}d+=`L${hx} ${cv2Y(hy)}`;
+  const head=kind==='df'?'':`<path d="M${b[0]} ${cv2Y(b[1])}L${hx-uy*.24} ${cv2Y(hy+ux*.24)}L${hx+uy*.24} ${cv2Y(hy-ux*.24)}Z" fill="${col}"/>`;
+  return `<path d="${d}" fill="none" stroke="${col}" stroke-width="${kind==='pass'?.09:.1}" stroke-linejoin="round" ${kind==='pass'?'stroke-dasharray=".32 .22"':kind==='df'?'stroke-dasharray=".18 .14" opacity=".6"':''}/>${head}`}
+function cv2Moves(A,B){const r=[];for(const id in B.p){const a=A.p[id],b=B.p[id];if(a&&Math.hypot(b[0]-a[0],b[1]-a[1])>=.3)r.push([id,a,b])}return r}
+function cv2Trails(F,k){if(!k)return '';const A=F[k-1],B=F[k];let s='';for(const [id,a,b] of cv2Moves(A,B)){const d=id[0]==='x';s+=cv2Arrow(a,b,d?'#d23a32':'#10223a',d?'df':(A.b===id&&B.b===id?'drib':'run'))}
+  if(A.b&&B.b&&A.b!==B.b)s+=cv2Arrow(A.p[A.b],B.p[B.b],'#10223a','pass');return s}
+const cv2E=t=>t<.5?2*t*t:1-((-2*t+2)**2)/2;
+function cv2SVG(dg,F,k,t,still){const B=F[k],A=F[k-1],e=cv2E(t==null?1:t),P=id=>{const b=B.p[id],a=A&&A.p[id];return a&&t!=null&&t<1?[a[0]+(b[0]-a[0])*e,a[1]+(b[1]-a[1])*e]:b};
+  let ghost='';if(still&&A)for(const [id,a] of cv2Moves(A,B))ghost+=cv2Tok(id,a[0],a[1],.28);
+  let bp;if(A&&A.b!==B.b&&t!=null&&t<1){const a=P(A.b),b=P(B.b);bp=[a[0]+(b[0]-a[0])*e,a[1]+(b[1]-a[1])*e]}else{const h=P(B.b);bp=[h[0]+.45,h[1]-.35]}
+  return `<svg viewBox="${CV2VB[dg.view]||CV2VB.full}" style="width:100%;display:block;border-radius:12px" role="img" aria-label="コート図" font-family="Zen Kaku Gothic New,sans-serif">${cv2Court()}${ghost}${cv2Trails(F,k)}${Object.keys(B.p).map(id=>{const p=P(id);return cv2Tok(id,p[0],p[1])}).join('')}${cv2Ball(bp[0],bp[1])}</svg>`}
+function cv2View(x){const dg=x.diagram,F=cv2Frames(dg);
+  return `<div class="sec cv2" data-cv2="${esc(x.id)}"><h3>コート図（${F.length}ステップ）</h3><div class="cv2w" style="max-width:420px">${cv2SVG(dg,F,0)}</div>
+   <div class="acts" style="margin-top:8px;align-items:center"><button class="btn ghost sm" data-c2="-1" aria-label="前のステップ">◀</button><button class="btn sm" data-c2="play">▶ 再生</button><button class="btn ghost sm" data-c2="1" aria-label="次のステップ">▶</button><span class="note cv2n">1 / ${F.length}</span></div><p class="note cv2c">${esc(F[0].cap)}</p>
+   <details style="margin-top:6px"><summary class="note" style="cursor:pointer">静止画で全ステップを見る</summary><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:8px">${F.map((f,k)=>`<figure style="margin:0">${cv2SVG(dg,F,k,null,true)}<figcaption class="note" style="margin-top:4px"><b>STEP ${k+1}</b> ${esc(f.cap)}</figcaption></figure>`).join('')}</div></details></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-c2]');if(!b)return;const box=b.closest('[data-cv2]'),x=S.drills.find(y=>y.id===box.dataset.cv2);if(!x)return;
+  const dg=x.diagram,F=cv2Frames(dg),w=$('.cv2w',box),n=$('.cv2n',box),c=$('.cv2c',box);let k=+(box.dataset.k||0);
+  const show=(j,t)=>{w.innerHTML=cv2SVG(dg,F,j,t);n.textContent=`${j+1} / ${F.length}`;c.textContent=F[j].cap};
+  const anim=(j,done)=>{const t0=performance.now();const tick=now=>{const p=matchMedia('(prefers-reduced-motion: reduce)').matches?1:Math.min(1,(now-t0)/1400);show(j,p);if(p<1)requestAnimationFrame(tick);else done&&done()};requestAnimationFrame(tick)};
+  if(box.dataset.playing)return;
+  if(b.dataset.c2==='play'){box.dataset.playing=1;let j=0;show(0);const nx=()=>{if(j>=F.length-1){delete box.dataset.playing;box.dataset.k=j;return}j++;anim(j,()=>setTimeout(nx,900))};setTimeout(nx,700);return}
+  const j=Math.max(0,Math.min(F.length-1,k+(+b.dataset.c2)));box.dataset.k=j;if(j>k)anim(j);else show(j)});
+
+function courtView(x){const dg=x.diagram;if(!dg||!dg.frames||!dg.frames.length)return '';if(dg.v===2)return cv2View(x);
   return `<div class="sec"><h3>コート図（${dg.frames.length}コマ）</h3><div id="cvw">${frameSVG(dg.frames[0])}</div><div class="acts" style="margin-top:8px"><button class="btn sm" data-cplay>▶ 再生</button><span class="note" id="cvn" style="align-self:center">1 / ${dg.frames.length}</span></div>${dg.frames[0].cap?`<p class="note" id="cvc">${esc(dg.frames[0].cap)}</p>`:'<p class="note" id="cvc"></p>'}</div>`}
 function playDiagram(dg,box,num,cap){let i=0;const show=k=>{box.innerHTML=frameSVG(dg.frames[k]);num.textContent=`${k+1} / ${dg.frames.length}`;cap.textContent=dg.frames[k].cap||''};
   const step=()=>{if(i>=dg.frames.length-1)return;const a=dg.frames[i],b=dg.frames[i+1],t0=performance.now(),D=900;
