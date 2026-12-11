@@ -503,7 +503,7 @@ function gameHTML(d){const r=d.review,past=d.date<=ymd(new Date());return `
   <div class="card review" style="margin-top:14px"><h2>試合中に覚えておくこと</h2><div class="rules" style="margin-top:4px">
    <p>タイムアウトは各Q1回・45秒。「事実1つ＋次の行動1つ」。【U12改正9】</p>
    <p>ゾーンは使えない（M3個で失格）。トラップはボール保持者だけ、終わったらすぐマッチアップ。【U12改正20／伝達事項②③④】</p>
-   <p>けが：15秒ほどで続けられなければ交代、出血は交代。【U12改正2】頭を打って脳振盪が疑われたら、その日は戻さない。</p>
+   <p>けが：15秒ほどで続けられなければ交代、出血は交代。【U12改正2】頭を打った選手は、症状がなくても、その日は戻さない（育成マニュアル0-2の3番）。</p>
    <p>暑い日は、Q間とハーフタイムに必ず休憩と水分。</p></div></div>
   <div class="card review" style="margin-top:14px"><h2>試合カード（裏・映像を見て数える）</h2><p class="sub">${past?'数えるのは映像を見てから。判断の正誤と結果の成否は分けて。':'試合が終わったら書き込めます。'}</p>
    <label class="f">${r.focus?esc(FOCUS[r.focus]):'今日数えた行動'}</label>
