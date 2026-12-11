@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="COACH ROOM">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+<link rel="icon" href="icon-192.png?v=2">
 <meta name="robots" content="noindex">
 <title>COACH ROOM</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -39,19 +39,21 @@ button{cursor:pointer}
 .top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;padding:calc(env(safe-area-inset-top) + 6px) max(3vw,12px) 6px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
 .brand{flex:none;white-space:nowrap;display:flex;align-items:center;gap:9px;font:800 20px/1 "Barlow Condensed",sans-serif;letter-spacing:.04em}
 .brand b{color:var(--ball)}
+.brand svg.logo{height:36px;width:auto;display:block;color:var(--ink)}
 .sync{margin-left:auto;display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--mute);padding:5px 10px;border-radius:99px;background:var(--card);white-space:nowrap;min-width:0;overflow:hidden}.sync span{overflow:hidden;text-overflow:ellipsis}.sync i{flex:none}
 .sync i{width:7px;height:7px;border-radius:50%;background:#2fa36b}
 .sync.warn i{background:var(--ball)}.sync.busy i{background:#e3a008}
 .ib{width:38px;height:38px;border-radius:50%;border:0;background:var(--card);display:grid;place-items:center;flex:none;box-shadow:var(--sh)}
 main{padding:4px max(3vw,12px) calc(100px + env(safe-area-inset-bottom));max-width:1240px;margin:0 auto}
 /* bottom tabs */
-nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+.backcal{border:0;background:none;color:var(--paint2);font-weight:700;font-size:14px;padding:6px 2px;min-height:40px;cursor:pointer}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
 nav.tabs button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 0;font-size:11px;font-weight:700;color:var(--mute);border-radius:12px}
 nav.tabs svg{width:22px;height:22px}
 nav.tabs button[aria-current=page]{color:var(--paint);background:color-mix(in srgb,var(--paint) 10%,transparent)}
 :root[data-theme=dark] nav.tabs button[aria-current=page]{color:#7fd8b2}
 @media(prefers-color-scheme:dark){:root:not([data-theme=light]) nav.tabs button[aria-current=page]{color:#7fd8b2}}
-@media(min-width:960px){nav.tabs{left:50%;right:auto;transform:translateX(-50%);bottom:14px;width:560px;border-radius:20px;border:1px solid var(--line);box-shadow:var(--sh);padding:6px}main{padding-bottom:120px}}
+@media(min-width:960px){nav.tabs{left:50%;right:auto;transform:translateX(-50%);bottom:14px;width:420px;border-radius:20px;border:1px solid var(--line);box-shadow:var(--sh);padding:6px}main{padding-bottom:120px}}
 h1{font:900 clamp(22px,5.4vw,36px)/1.15 "Zen Kaku Gothic New";margin:0;letter-spacing:-.01em;text-wrap:balance}
 h2{font-size:18px;margin:0;font-weight:900}
 .eyebrow{font-size:13px;font-weight:700;color:var(--mute)}
@@ -246,6 +248,7 @@ label.f.stg{display:flex;align-items:center;gap:6px}label.f.stg i{width:10px;hei
 .login svg.court{position:absolute;right:-120px;bottom:-80px;width:520px;opacity:.14}
 .login .big{font:800 clamp(64px,18vw,120px)/.86 "Barlow Condensed",sans-serif;letter-spacing:.01em;margin:0}
 .login .big b{color:var(--ball)}
+.login .biglogo{margin:0;line-height:0}.login .biglogo svg{width:clamp(220px,62vw,400px);height:auto;display:block}
 .login form{max-width:420px;margin-top:26px;position:relative}
 .login label.f{color:#f4efe3bb}
 .login input{background:#ffffff14;border-color:#ffffff33;color:var(--chalk)}
@@ -277,7 +280,7 @@ label.f.stg{display:flex;align-items:center;gap:6px}label.f.stg i{width:10px;hei
 
 <div id="login" class="login hide">
   <svg class="court" style="color:#f4efe3"><use href="#court"/></svg>
-  <p class="big">COACH<br>ROOM<b>.</b></p>
+  <h1 class="biglogo" role="img" aria-label="COACH ROOM"><svg viewBox="-40 0 2917 1692" aria-hidden="true"><g fill="#ffffff"><path transform="translate(0 768) scale(1 -1)" d="M23 171Q23 181 25 205L61 497Q73 594 138 651Q203 708 299 708Q386 708 437 660Q488 613 488 530Q488 521 486 497L485 492Q484 485 480 480Q475 476 469 476L315 471Q300 471 302 485L305 510Q307 527 300 537Q293 547 280 547Q266 547 256 537Q247 527 245 510L206 189Q204 173 210 163Q217 153 231 153Q245 153 254 162Q264 172 266 189L269 216Q270 223 274 226Q279 230 285 230L438 225Q445 225 448 220Q452 216 451 209L450 205Q438 108 372 50Q307 -8 211 -8Q124 -8 74 40Q23 88 23 171Z"/><path transform="translate(1353 768) scale(1 -1)" d="M298 14 296 90Q297 92 295 94Q293 95 291 95H204Q199 95 197 90L178 14Q175 0 161 0H9Q-6 0 -2 16L218 687Q222 700 236 700H413Q427 700 428 687L483 16V14Q483 0 468 0H311Q297 0 298 14ZM241 239H288Q291 239 293 244L289 429Q289 433 286 432Q284 432 284 429L238 244Q236 239 241 239Z"/><path transform="translate(1876 768) scale(1 -1)" d="M23 171Q23 181 25 205L61 497Q73 594 138 651Q203 708 299 708Q386 708 437 660Q488 613 488 530Q488 521 486 497L485 492Q484 485 480 480Q475 476 469 476L315 471Q300 471 302 485L305 510Q307 527 300 537Q293 547 280 547Q266 547 256 537Q247 527 245 510L206 189Q204 173 210 163Q217 153 231 153Q245 153 254 162Q264 172 266 189L269 216Q270 223 274 226Q279 230 285 230L438 225Q445 225 448 220Q452 216 451 209L450 205Q438 108 372 50Q307 -8 211 -8Q124 -8 74 40Q23 88 23 171Z"/><path transform="translate(2346 768) scale(1 -1)" d="M345 700H498Q505 700 508 696Q512 692 511 685L429 15Q428 8 424 4Q419 0 412 0H259Q252 0 248 4Q245 8 246 15L277 265Q277 270 273 270H226Q221 270 221 265L190 15Q189 8 184 4Q180 0 174 0H20Q14 0 10 4Q7 8 8 15L90 685Q91 692 96 696Q100 700 106 700H260Q266 700 270 696Q273 692 272 685L242 436Q240 431 246 431H293Q295 431 296 432Q298 434 298 436L329 685Q330 692 334 696Q338 700 345 700Z"/><path transform="translate(0 1642) scale(1 -1)" d="M257 13 228 265Q228 269 225 269Q221 269 221 264L190 15Q189 8 184 4Q180 0 174 0H20Q14 0 10 4Q7 8 8 15L90 685Q91 692 96 696Q100 700 106 700H325Q405 700 452 649Q498 598 498 514Q498 490 496 477Q489 422 465 378Q441 335 403 308Q398 305 400 301L443 17V13Q443 7 439 4Q435 0 429 0H271Q259 0 257 13ZM259 539Q254 539 254 534L239 417Q239 412 244 412H257Q281 412 298 433Q314 454 314 491Q314 514 303 526Q292 539 273 539Z"/><path transform="translate(760 1642) scale(1 -1)" d="M23 172Q23 182 25 206L61 494Q73 592 138 650Q204 708 302 708Q390 708 442 660Q493 611 493 528Q493 518 491 494L456 206Q444 108 378 50Q312 -8 214 -8Q125 -8 74 40Q23 89 23 172ZM273 198 310 502Q312 523 305 535Q298 547 283 547Q267 547 256 535Q246 523 244 502L207 198Q206 194 206 187Q206 171 214 162Q221 153 234 153Q249 153 260 165Q270 177 273 198Z"/><path transform="translate(1514 1642) scale(1 -1)" d="M23 172Q23 182 25 206L61 494Q73 592 138 650Q204 708 302 708Q390 708 442 660Q493 611 493 528Q493 518 491 494L456 206Q444 108 378 50Q312 -8 214 -8Q125 -8 74 40Q23 89 23 172ZM273 198 310 502Q312 523 305 535Q298 547 283 547Q267 547 256 535Q246 523 244 502L207 198Q206 194 206 187Q206 171 214 162Q221 153 234 153Q249 153 260 165Q270 177 273 198Z"/><path transform="translate(2268 1642) scale(1 -1)" d="M429 700H581Q587 700 590 696Q594 692 593 685L511 15Q510 8 506 4Q501 0 495 0H341Q335 0 332 4Q328 8 329 15L379 424Q380 428 378 428Q375 429 373 426L305 328L293 310H292L241 426Q240 429 238 428Q236 428 235 424L185 15Q184 8 180 4Q176 0 169 0H16Q9 0 6 4Q2 8 3 15L85 685Q86 692 90 696Q95 700 101 700H253Q265 700 269 689L322 559Q324 555 328 559L411 689Q417 700 429 700Z"/></g><g transform="translate(933 418) rotate(-15)"><circle r="372" fill="#ff6a2b"/><g fill="none" stroke="#15191a" stroke-width="37" stroke-linecap="round"><clipPath id="crb2"><circle r="372"/></clipPath><g clip-path="url(#crb2)"><path d="M-372 0H372M0 -372V372"/><path d="M-260 -268A380 380 0 0 1 -260 268"/><path d="M260 -268A380 380 0 0 0 260 268"/></g></g></g></svg></h1>
   <p style="margin:12px 0 0;opacity:.85">練習に、意味を。チームの合言葉で入ります。</p>
   <form id="lf">
     <label class="f" for="lp">合言葉</label>
@@ -291,14 +294,12 @@ label.f.stg{display:flex;align-items:center;gap:6px}label.f.stg i{width:10px;hei
 
 <div id="app" class="hide">
 <div class="top">
-  <div class="brand"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="#ff6a2b"/><path d="M2 15h26M15 2v26M6 5c6 5 6 15 0 20M24 5c-6 5-6 15 0 20" stroke="#15191a" stroke-width="1.6" fill="none"/></svg><span>COACH ROOM<b>.</b></span></div>
+  <div class="brand" role="img" aria-label="COACH ROOM"><svg class="logo" viewBox="-40 0 2917 1692" aria-hidden="true"><g fill="currentColor"><path transform="translate(0 768) scale(1 -1)" d="M23 171Q23 181 25 205L61 497Q73 594 138 651Q203 708 299 708Q386 708 437 660Q488 613 488 530Q488 521 486 497L485 492Q484 485 480 480Q475 476 469 476L315 471Q300 471 302 485L305 510Q307 527 300 537Q293 547 280 547Q266 547 256 537Q247 527 245 510L206 189Q204 173 210 163Q217 153 231 153Q245 153 254 162Q264 172 266 189L269 216Q270 223 274 226Q279 230 285 230L438 225Q445 225 448 220Q452 216 451 209L450 205Q438 108 372 50Q307 -8 211 -8Q124 -8 74 40Q23 88 23 171Z"/><path transform="translate(1353 768) scale(1 -1)" d="M298 14 296 90Q297 92 295 94Q293 95 291 95H204Q199 95 197 90L178 14Q175 0 161 0H9Q-6 0 -2 16L218 687Q222 700 236 700H413Q427 700 428 687L483 16V14Q483 0 468 0H311Q297 0 298 14ZM241 239H288Q291 239 293 244L289 429Q289 433 286 432Q284 432 284 429L238 244Q236 239 241 239Z"/><path transform="translate(1876 768) scale(1 -1)" d="M23 171Q23 181 25 205L61 497Q73 594 138 651Q203 708 299 708Q386 708 437 660Q488 613 488 530Q488 521 486 497L485 492Q484 485 480 480Q475 476 469 476L315 471Q300 471 302 485L305 510Q307 527 300 537Q293 547 280 547Q266 547 256 537Q247 527 245 510L206 189Q204 173 210 163Q217 153 231 153Q245 153 254 162Q264 172 266 189L269 216Q270 223 274 226Q279 230 285 230L438 225Q445 225 448 220Q452 216 451 209L450 205Q438 108 372 50Q307 -8 211 -8Q124 -8 74 40Q23 88 23 171Z"/><path transform="translate(2346 768) scale(1 -1)" d="M345 700H498Q505 700 508 696Q512 692 511 685L429 15Q428 8 424 4Q419 0 412 0H259Q252 0 248 4Q245 8 246 15L277 265Q277 270 273 270H226Q221 270 221 265L190 15Q189 8 184 4Q180 0 174 0H20Q14 0 10 4Q7 8 8 15L90 685Q91 692 96 696Q100 700 106 700H260Q266 700 270 696Q273 692 272 685L242 436Q240 431 246 431H293Q295 431 296 432Q298 434 298 436L329 685Q330 692 334 696Q338 700 345 700Z"/><path transform="translate(0 1642) scale(1 -1)" d="M257 13 228 265Q228 269 225 269Q221 269 221 264L190 15Q189 8 184 4Q180 0 174 0H20Q14 0 10 4Q7 8 8 15L90 685Q91 692 96 696Q100 700 106 700H325Q405 700 452 649Q498 598 498 514Q498 490 496 477Q489 422 465 378Q441 335 403 308Q398 305 400 301L443 17V13Q443 7 439 4Q435 0 429 0H271Q259 0 257 13ZM259 539Q254 539 254 534L239 417Q239 412 244 412H257Q281 412 298 433Q314 454 314 491Q314 514 303 526Q292 539 273 539Z"/><path transform="translate(760 1642) scale(1 -1)" d="M23 172Q23 182 25 206L61 494Q73 592 138 650Q204 708 302 708Q390 708 442 660Q493 611 493 528Q493 518 491 494L456 206Q444 108 378 50Q312 -8 214 -8Q125 -8 74 40Q23 89 23 172ZM273 198 310 502Q312 523 305 535Q298 547 283 547Q267 547 256 535Q246 523 244 502L207 198Q206 194 206 187Q206 171 214 162Q221 153 234 153Q249 153 260 165Q270 177 273 198Z"/><path transform="translate(1514 1642) scale(1 -1)" d="M23 172Q23 182 25 206L61 494Q73 592 138 650Q204 708 302 708Q390 708 442 660Q493 611 493 528Q493 518 491 494L456 206Q444 108 378 50Q312 -8 214 -8Q125 -8 74 40Q23 89 23 172ZM273 198 310 502Q312 523 305 535Q298 547 283 547Q267 547 256 535Q246 523 244 502L207 198Q206 194 206 187Q206 171 214 162Q221 153 234 153Q249 153 260 165Q270 177 273 198Z"/><path transform="translate(2268 1642) scale(1 -1)" d="M429 700H581Q587 700 590 696Q594 692 593 685L511 15Q510 8 506 4Q501 0 495 0H341Q335 0 332 4Q328 8 329 15L379 424Q380 428 378 428Q375 429 373 426L305 328L293 310H292L241 426Q240 429 238 428Q236 428 235 424L185 15Q184 8 180 4Q176 0 169 0H16Q9 0 6 4Q2 8 3 15L85 685Q86 692 90 696Q95 700 101 700H253Q265 700 269 689L322 559Q324 555 328 559L411 689Q417 700 429 700Z"/></g><g transform="translate(933 418) rotate(-15)"><circle r="372" fill="#ff6a2b"/><g fill="none" stroke="#15191a" stroke-width="37" stroke-linecap="round"><clipPath id="crb1"><circle r="372"/></clipPath><g clip-path="url(#crb1)"><path d="M-372 0H372M0 -372V372"/><path d="M-260 -268A380 380 0 0 1 -260 268"/><path d="M260 -268A380 380 0 0 0 260 268"/></g></g></g></svg></div>
   <span class="sync" id="sync"><i></i><span>保存済み</span></span>
   <button class="ib" id="menu" aria-label="設定"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6a7 7 0 0 0 0 2.4l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></svg></button>
 </div>
 <main id="main"></main>
 <nav class="tabs" aria-label="画面の切り替え">
-  <button data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>今日</button>
-  <button data-tab="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>練習</button>
   <button data-tab="cal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>カレンダー</button>
   <button data-tab="drills"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3v18M6 5c4 4 4 10 0 14M18 5c-4 4-4 10 0 14"/></svg>ドリル</button>
   <button data-tab="grow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h16M7 16l4-5 3 3 5-7"/></svg>育成</button>
@@ -341,10 +342,11 @@ const DEF_STD=[{"id": "st-01", "level": "基礎", "area": "シュート", "name"
 const DEF_SCHED={0:{on:true,start:'13:00',end:'16:00'},3:{on:true,start:'17:30',end:'19:00'},5:{on:true,start:'17:30',end:'19:00'},6:{on:true,start:'09:00',end:'12:00'}};
 
 const S={pass:ls.get('cr.pass')||'',by:ls.get('cr.by')||'',drills:[],plans:{},config:{rev:0,goals:{},schedule:{}},
-  tab:'home',cur:ymd(new Date()),month:null,draft:null,dirty:false,saving:false,timer:null,cdirty:false,ctimer:null,
+  tab:'cal',cur:ymd(new Date()),month:null,draft:null,dirty:false,saving:false,timer:null,cdirty:false,ctimer:null,
   q:'',cat:'',sort:'',tq:'',tcat:'',trayOpen:false};
 const sched=dow=>{const s=S.config.schedule||{};return s[dow]||(Object.keys(s).length?{on:false}:DEF_SCHED[dow]||{on:false})};
 
+S.rv={};S.rvPend={};
 /* ===== 通信 ===== */
 async function api(action,data={}){
   if(!API) throw {error:'no_api'};
@@ -357,12 +359,12 @@ async function loadAll(silent){
   try{
     const j=await api('load');
     S.drills=j.drills.sort((a,b)=>(CATS.indexOf(a.cat)-CATS.indexOf(b.cat))||String(a.id).localeCompare(b.id,'ja',{numeric:true}));
-    S.plans={};j.plans.forEach(p=>S.plans[p.date]=p);
+    S.plans={};j.plans.forEach(p=>{if(!isRvKey(p.date))S.plans[p.date]=p});const rv={};(j.records||[]).forEach(x=>{rv[x.key]={date:x.key,review:x.data||{},rev:x.rev||0,by:x.by,updatedAt:x.updatedAt}});S.rv=rv;Object.entries(S.rvPend).forEach(([k,q])=>rvApply(rvObj(k,JSON.parse(JSON.stringify(q.base))),q.ch));
     if(!S.cdirty) S.config=Object.assign({goals:{},schedule:{}},j.config||{});
     if(!S.dirty&&!S.saving) takeDraft();
     if(!silent||!isTyping()) render();
     if(!S.dirty&&!S.cdirty) sync('','保存済み');
-    ls.set('cr.cache',JSON.stringify({drills:S.drills,plans:S.plans,config:S.config,t:Date.now()}));S.offline=false;
+    ls.set('cr.cache',JSON.stringify({drills:S.drills,plans:S.plans,rv:S.rv,config:S.config,t:Date.now()}));S.offline=false;
     return true;
   }catch(e){ if(e&&e.error==='bad_pass'){logout('合言葉が違います');return false} S.offline=true;sync('warn',S.drills.length?'圏外・端末の内容':'接続できません');return false }
 }
@@ -388,7 +390,7 @@ async function save(){
     if(isEmpty(d)){ if(d.rev){j=await api('deletePlan',{date:d.date,baseRev:d.rev});if(j.ok){delete S.plans[d.date];d.rev=0}} else j={ok:true} }
     else{ j=await api('savePlan',{plan:norm(d),baseRev:d.rev||0}); if(j.ok){d.rev=j.rev;d.by=S.by;S.plans[d.date]=norm(d)} }
     if(j.error==='conflict'){S.saving=false;return conflict(j.current)}
-    ls.del('cr.pending');ls.set('cr.cache',JSON.stringify({drills:S.drills,plans:S.plans,config:S.config,t:Date.now()}));
+    ls.del('cr.pending');ls.set('cr.cache',JSON.stringify({drills:S.drills,plans:S.plans,rv:S.rv,config:S.config,t:Date.now()}));
     sync('','保存済み '+new Date().toTimeString().slice(0,5));
   }catch(e){S.dirty=true;keep();sync('warn','圏外・端末に保存');clearTimeout(S.timer);S.timer=setTimeout(save,5000)}
   S.saving=false; if(S.dirty){clearTimeout(S.timer);S.timer=setTimeout(save,800)}
@@ -412,10 +414,10 @@ async function saveConfig(){
 
 /* ===== 画面切替 ===== */
 function render(){
-  $$('nav.tabs button').forEach(b=>{if(b.dataset.tab===S.tab)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  const tc=S.tab==='plan'||S.tab==='home'?'cal':S.tab;$$('nav.tabs button').forEach(b=>{if(b.dataset.tab===tc)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
   ({home:renderHome,plan:renderPlan,cal:renderCal,drills:renderDrills,grow:renderGrow})[S.tab]();
 }
-$('nav.tabs').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;S.tab=t.dataset.tab;if(S.tab==='plan'&&!S.dirty&&!S.saving){S.cur=S.cur||ymd(new Date());takeDraft()}render();scrollTo(0,0)});
+$('nav.tabs').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.tab==='cal'&&S.tab==='cal'){S.cm='';S.month=null}S.tab=t.dataset.tab;if(S.tab==='plan'&&!S.dirty&&!S.saving){S.cur=S.cur||ymd(new Date());takeDraft()}render();scrollTo(0,0)});
 const LV={A:['基礎','#8b9197'],B:['反応・条件','#e0a11b'],C:['判断','#1f9d6b']};
 const JCATS=['1対1OF','1対1DF','少人数OF','少人数DF','判断・トランジション'];
 const lvOf=x=>x&&(LV[x.lv]?x.lv:JCATS.includes(x.cat)?'C':'A');
@@ -436,13 +438,13 @@ function nextPractice(from){
   for(let k=0;k<21;k++){const x=parse(from);x.setDate(x.getDate()+k);const s=ymd(x);if(S.plans[s]||sched(x.getDay()).on)return s}
   return null;
 }
-function renderHome(){
+function homeTop(){
   const today=ymd(new Date()), p=S.plans[today], s=sched(new Date().getDay()), on=p||s.on;
   const start=p&&p.start||s.start||'', end=p&&p.end||s.end||'';
   const nxt=on?null:nextPractice(ymd(new Date(Date.now()+864e5)));
   const g=S.config.goals||{}, Y=ypFor(today);
   const up=Object.keys(S.plans).filter(k=>k>today).sort().slice(0,5);
-  $('#main').innerHTML=`<div class="grid2"><section class="stack">
+  return `
   <div class="board"><svg class="court" style="color:#f4efe3"><use href="#court"/></svg>
     <div class="row"><span class="date">${esc(fmtDate(today))}</span><span class="date">${on?'練習日':'練習なし'}</span></div>
     ${on?`<div class="time num">${esc(start||'--:--')}<small>– ${esc(end||'--:--')}・${span(start,end)||'--'}分</small></div>
@@ -454,12 +456,8 @@ function renderHome(){
   </div>
   ${Y.w?`<div class="card goal"><div class="eyebrow">今週（${esc(Y.w.m)}）${Y.p?'・'+esc(Y.p.name):''}</div><div class="t">${esc(Y.p?Y.p.main:'')}</div><div class="nextl" style="margin:8px 0 0">${ypWeekRows(Y.w)}</div></div>`:`<div class="card goal"><div class="eyebrow">今週、育てたいこと</div><div class="t">${esc(g.week&&g.week.title||'まだ決めていません')}</div>${g.week&&g.week.note?`<p class="sub">${esc(g.week.note)}</p>`:g.week&&g.week.title?'':'<p class="sub">育成タブで今週の目標を決めると、ここに出ます。</p>'}</div>`}
   ${Y.m?`<div class="card" style="padding:10px 14px"><div class="eyebrow">今月の重点</div><div style="font-weight:900;font-size:16px;margin:2px 0 6px">${esc(Y.m.focus)}</div><div class="nextl" style="margin:0">${stgRows(Y.m)}</div>${Y.m.check&&Y.m.check!=='―'?`<p class="note" style="margin:6px 0 0">確認・試合：${esc(Y.m.check)}</p>`:''}</div>`:g.month&&(g.month.s1||g.month.s2||g.month.s3)?`<div class="card" style="padding:10px 14px"><div class="eyebrow">今月の選手像${g.month.title?'：'+esc(g.month.title):''}</div><div class="nextl" style="margin:6px 0 0">${STG.filter(([f])=>g.month[f]).map(([f,n,c])=>`<div style="grid-template-columns:5.2em minmax(0,1fr)"><b style="color:${c}">${n}</b><span>${esc(g.month[f])}</span></div>`).join('')}</div></div>`:''}
-  </section><section class="stack">
-  <h2>これからの練習</h2>
-  <div class="list">${up.length?up.map(k=>rowHTML(k)).join(''):'<p class="note">まだ組まれた練習はありません。カレンダーから日付を選んで作れます。</p>'}</div>
-  ${g.month&&g.month.title&&!(g.month.s1||g.month.s2||g.month.s3)?`<div class="card"><div class="eyebrow">今月の目標</div><div style="font-weight:900;font-size:17px;margin-top:2px">${esc(g.month.title)}</div></div>`:''}
-  </section></div>`;
-}
+`}
+function renderHome(){S.tab='cal';renderCal()}
 function rowHTML(k){const p=S.plans[k],d=parse(k);return `<button class="lrow" data-go="${k}"><span class="d num">${d.getMonth()+1}/${d.getDate()}<small>${WD[d.getDay()]}曜 ${esc(p.start||'')}</small></span><span><b>${esc(p.title||'テーマ未設定')}${g8has(p)?' <span class="lv" style="--l:#7a5cff">＋U9</span>':''}</b><span class="mbar">${barHTML(p)}</span></span><span class="m num">${total(p)}<small class="note">分</small></span></button>`}
 
 /* ===== 練習づくり ===== */
@@ -521,6 +519,7 @@ function renderPlan(){
   if(S.tab!=='plan')return; const d=S.draft,t=total(d),tg=span(d.start,d.end);
   const past=d.date<=ymd(new Date()),gm=isGame(d);
   $('#main').innerHTML=`<div class="plan"><section>
+   <button class="backcal" data-act="tocal">‹ カレンダーへ戻る</button>
    <div class="dhead"><button class="ib" data-act="prev" aria-label="前の日">‹</button><div class="mid"><div class="eyebrow">${WD[parse(d.date).getDay()]}曜日</div><div class="num">${parse(d.date).getMonth()+1}/${parse(d.date).getDate()}</div></div><button class="ib" data-act="next" aria-label="次の日">›</button></div>
    ${ypBand(d.date)}
    <div class="seg kind" role="group" aria-label="この日" style="margin-top:6px"><button data-act="kind" data-v="" aria-pressed="${!gm}">練習</button><button data-act="kind" data-v="試合" aria-pressed="${gm}">試合</button></div>
@@ -588,6 +587,7 @@ function addDrillTo(dr,bi,idx){const b=S.draft.blocks[bi];if(!b)return;
 $('#main').addEventListener('click',e=>{
   const go=e.target.closest('[data-go]');if(go&&(S.tab==='home'||S.tab==='cal')){goDate(go.dataset.go);return}
   if(S.tab!=='plan')return;const t=e.target.closest('button');if(!t)return;const d=S.draft,a=t.dataset.act;
+  if(a==='tocal'){S.tab='cal';S.month=null;render();scrollTo(0,0);return}
   if(a==='prev'||a==='next'){const x=parse(d.date);x.setDate(x.getDate()+(a==='next'?1:-1));goDate(ymd(x));return}
   if(a==='grp'){if(t.dataset.v!==(d._g||'U12')){swapGrp(d);S.grp=d._g;S.tu8=undefined;keep();renderPlan();scrollTo(0,0)}return}
   if(a==='st'){d.status=t.dataset.v;changed();return}
@@ -598,6 +598,7 @@ $('#main').addEventListener('click',e=>{
   if(a==='tplwd'||a==='tplwe'){d.blocks=cardTemplate(a==='tplwd'?'wd':'we');changed();return}
   if(a==='kind'){d.review.kind=t.dataset.v;if(!t.dataset.v)delete d.review.kind;changed();scrollTo(0,0);return}
   if(a==='rvset'){const k=t.dataset.k;d.review[k]=d.review[k]===t.dataset.v?'':t.dataset.v;changed();return}
+  if(a==='rvtog'){const k=t.dataset.k,v=t.dataset.v,o=new Set(String(d.review[k]||'').split('|').filter(Boolean));o.has(v)?o.delete(v):o.add(v);d.review[k]=[...o].join('|');changed();return}
   if(a==='copy'){const s0=S.plans[t.dataset.from],src=(d._g==='U8'&&g8has(s0))?s0.g8:s0;d.blocks=JSON.parse(JSON.stringify(src.blocks));d.blocks.forEach(b=>{b.id=uid();b.items.forEach(i=>i.id=uid())});d.title=src.title||'';changed();toast(`${fmtDate(t.dataset.from)}の練習をコピーしました`);return}
   if(a==='delplan'){confirmBox(`${fmtDate(d.date)}の計画を消しますか？変更履歴には残ります。`,'消す',()=>{d.blocks=[];d.title='';d.memo='';d.review={};changed()});return}
   if(t.dataset.add!==undefined){d.blocks.push(newBlock(t.dataset.add));changed();setTimeout(()=>{const l=$$('.blk').pop();l&&l.scrollIntoView({behavior:'smooth',block:'center'})},50);return}
@@ -733,9 +734,9 @@ function renderCal(){
   let cells='';for(let k=0;k<42;k++){const x=new Date(first);x.setDate(first.getDate()+k);const s=ymd(x),p=S.plans[s],sc=sched(x.getDay()).on;
     cells+=`<button class="day ${x.getMonth()!==m.getMonth()?'out':''} ${sc?'sched':''} ${s===today?'today':''} ${s===S.cur?'sel':''}" data-go="${s}" aria-label="${esc(fmtDate(s))}${p?' 計画あり':sc?' 練習日':''}"><span class="n num">${x.getDate()}</span>${p?`<span class="t">${total(p)}分</span><span class="bar2">${barHTML(p)}</span>`:sc?'<span class="dot"></span>':''}</button>`}
   const up=Object.keys(S.plans).filter(k=>k>=today).sort().slice(0,8);
-  $('#main').innerHTML=seg+`<div class="calh"><button class="ib" data-mon="-1" aria-label="前の月">‹</button><h1><span class="num">${m.getFullYear()}.${m.getMonth()+1}</span></h1><button class="ib" data-mon="0" aria-label="今月" style="width:auto;padding:0 14px;border-radius:99px;font-weight:700">今日</button><button class="ib" data-mon="1" aria-label="次の月">›</button></div>
+  $('#main').innerHTML=seg+`<div class="grid2"><section class="stack">${homeTop()}</section><section class="stack"><div class="calh"><button class="ib" data-mon="-1" aria-label="前の月">‹</button><h1><span class="num">${m.getFullYear()}.${m.getMonth()+1}</span></h1><button class="ib" data-mon="0" aria-label="今月" style="width:auto;padding:0 14px;border-radius:99px;font-weight:700">今日</button><button class="ib" data-mon="1" aria-label="次の月">›</button></div>
   <div class="cal">${WD.map(w=>`<div class="wd">${w}</div>`).join('')}${cells}</div>
-  <p class="note" style="margin-top:8px">色の帯＝練習を組んだ日　○＝曜日の練習日（育成タブで設定）</p>
+  <p class="note" style="margin-top:8px">色の帯＝練習を組んだ日　○＝曜日の練習日（育成タブで設定）</p></section></div>
   <h2 style="margin:22px 0 10px">これからの練習</h2><div class="list">${up.length?up.map(rowHTML).join(''):'<p class="note">日付をタップすると、その日の練習を組めます。</p>'}</div>`}
 $('#main').addEventListener('click',e=>{if(S.tab!=='cal')return;const c=e.target.closest('[data-cm],[data-ry]');if(c){if(c.dataset.ry)S.ry=c.dataset.ry;else S.cm=c.dataset.cm;renderCal();scrollTo(0,0);return}const t=e.target.closest('[data-mon]');if(!t)return;if(t.dataset.mon==='0'){S.month=null;S.cur=ymd(new Date())}else S.month.setMonth(S.month.getMonth()+(+t.dataset.mon));renderCal()});
 
@@ -848,9 +849,11 @@ function ypFlowHTML(){const t=ymd(new Date());
   <div class="card"><div class="eyebrow">1年で数える目標</div><div class="nextl" style="margin:6px 0 0">${YPLAN.year.counts.map(x=>`<div style="grid-template-columns:minmax(0,1fr)"><span>${esc(x)}</span></div>`).join('')}</div><p class="note">${esc(YPLAN.year.note)}</p></div>
   <div class="stack" style="margin-top:10px">${YPLAN.periods.map(p=>`<div class="card"><div class="eyebrow">${esc(p.name)}（${+p.from.slice(5,7)}/${+p.from.slice(8)}〜${+p.to.slice(5,7)}/${+p.to.slice(8)}）</div><div class="ypmain">${esc(p.main)}</div>
    <div class="nextl" style="margin:8px 0 0">${YPLAN.months.filter(m=>m.from>=p.from&&m.to<=p.to).map(m=>`<div class="${m.from<=t&&t<=m.to?'on':''}" style="grid-template-columns:5.2em minmax(0,1fr)"><b>${+m.from.slice(5,7)}月${m.from.slice(8)!=='01'?'後半':m.to.slice(8)<'20'?'前半':''}</b><span>${esc(m.focus)}${m.check&&m.check!=='―'?`<br><small class="note">確認・試合：${esc(m.check)}</small>`:''}</span></div>`).join('')}</div></div>`).join('')}</div>`}
-function renderGrow(){const g=S.config.goals||{};
+function renderGrow(){const seg=`<div class="seg" role="tablist" style="margin:4px 0 10px"><button data-gm="" aria-pressed="${!S.gm}">計画</button><button data-gm="rv" aria-pressed="${S.gm==='rv'}">振り返り</button></div>`;
+  if(S.gm==='rv'){$('#main').innerHTML=seg+renderReview();return}
+  const g=S.config.goals||{};
   const lv=[['year','年間','#123e31','1年で育てたい選手像（全体のひとこと）'],['month','今月','#17a589','今月の重点（全体のひとこと）'],['week','今週','#ff6a2b','今週、育てたいこと']];
-  $('#main').innerHTML=`<h1>育成計画</h1><p class="sub">年間と今月は「段階別の選手像」で、今週は練習のテーマで書きます。チームの成績ではなく、選手の行動で。</p>
+  $('#main').innerHTML=seg+`<h1>育成計画</h1><p class="sub">年間と今月は「段階別の選手像」で、今週は練習のテーマで書きます。チームの成績ではなく、選手の行動で。</p>
   <div class="stack" style="margin-top:14px">${lv.map(([k,n,c,ph])=>`<div class="card gcard" style="--c:${c}"><span class="lv">${n}</span>
    <input class="t" type="text" data-g="${k}" data-f="title" placeholder="${ph}" value="${esc(g[k]&&g[k].title)}">${k==='week'?`<textarea data-g="${k}" data-f="note" placeholder="具体的に見たい行動・確認の仕方" style="margin-top:10px;min-height:70px">${esc(g[k]&&g[k].note)}</textarea>`:`<p class="note" style="margin:8px 0 2px">選手の行動で、段階ごとに書きます。どの段かは、その都度コーチが見て決めます。</p>${STG.map(([f,n,c,ex])=>`<label class="f stg" for="g-${k}-${f}"><i style="background:${c}"></i>${n}</label><textarea id="g-${k}-${f}" data-g="${k}" data-f="${f}" placeholder="例：${ex}" style="min-height:54px">${esc(g[k]&&g[k][f])}</textarea>`).join('')}${g[k]&&g[k].note?`<label class="f" for="g-${k}-n">メモ</label><textarea id="g-${k}-n" data-g="${k}" data-f="note" style="min-height:54px">${esc(g[k].note)}</textarea>`:''}`}</div>`).join('')}</div>
   <p class="note" style="margin-top:8px">今月・今週の欄は、年間計画にない月・週に使います。計画のある月・週は、下の年間計画がホームと練習画面に出ます。</p>
@@ -878,7 +881,9 @@ function stdForm(x){const v=x||{area:'シュート',level:'基礎'};const f=(k,l
     if(ev.target.closest('[data-srm]')){closeSheet();confirmBox(`「${x.name}」を基準から消しますか？変更履歴には残ります。`,'消す',()=>{S.config.standards=l.filter(y=>y.id!==x.id);cchanged();renderGrow()})}}))}
 $('#main').addEventListener('input',e=>{if(S.tab!=='grow')return;const t=e.target;
   if(t.dataset.g){const g=S.config.goals=S.config.goals||{};g[t.dataset.g]=g[t.dataset.g]||{};g[t.dataset.g][t.dataset.f]=t.value.slice(0,300);cchanged()}});
-$('#main').addEventListener('click',e=>{if(S.tab!=='grow')return;const rd=e.target.closest('[data-road]');if(rd){S.cat=rd.dataset.road;S.lv='';S.q='';S.tab='drills';render();scrollTo(0,0);return}const t=e.target.closest('[data-std],[data-stdnew]');if(!t)return;
+$('#main').addEventListener('click',e=>{if(S.tab!=='grow')return;const gmb=e.target.closest('[data-gm],[data-rvy],[data-rvm],[data-rvp],[data-rvyr],[data-rvself]');if(gmb){const ds=gmb.dataset;
+  if(ds.gm!==undefined){S.gm=ds.gm;renderGrow();scrollTo(0,0)}else if(ds.rvy){S.rvy=+ds.rvy;renderGrow()}else if(ds.rvm)rvMonth(ds.rvm);else if(ds.rvp){const p=YPLAN.periods.find(x=>x.from===ds.rvp);if(p)rvPeriod(p)}else if(ds.rvyr)rvYear(+ds.rvyr);else if(ds.rvself)rvSelf(ds.rvself);return}
+  const rd=e.target.closest('[data-road]');if(rd){S.cat=rd.dataset.road;S.lv='';S.q='';S.tab='drills';render();scrollTo(0,0);return}const t=e.target.closest('[data-std],[data-stdnew]');if(!t)return;
   if(t.dataset.stdnew!==undefined)stdForm(null);else{const x=stds().find(y=>y.id===t.dataset.std);const d=S.drills.find(y=>y.id===x.drill);
     sheet(`<div class="sh-h"><h2>${esc(x.name)}</h2><button class="ib" data-x aria-label="閉じる">×</button></div><div class="sec"><h3>分野</h3><p>${esc(x.area)}</p></div><div class="sec"><h3>確かめ方</h3><p>${esc(x.how)}</p></div><div class="sec"><h3>合格の目安</h3><p style="font-weight:900;font-size:20px">${esc(x.target)}</p></div>${x.note?`<div class="sec"><h3>見るポイント</h3><p>${esc(x.note)}</p></div>`:''}${d?`<div class="sec"><h3>関連ドリル</h3><p>${esc(d.name)}</p></div>`:''}
      <div class="acts"><button class="btn" data-sed>編集</button></div>`,el=>el.addEventListener('click',ev=>{if(ev.target.closest('[data-sed]')){closeSheet();stdForm(x)}}))}});
@@ -887,6 +892,111 @@ $('#main').addEventListener('change',e=>{if(S.tab!=='grow')return;const t=e.targ
   const w=sc[t.dataset.w]=sc[t.dataset.w]||{on:false,start:'17:30',end:'19:00'};
   if(t.dataset.f==='on'){w.on=t.checked;if(w.on&&!w.start){w.start='17:30';w.end='19:00'}}else w[t.dataset.f]=t.value;
   for(let i=0;i<7;i++)if(!sc[i])sc[i]={on:false};cchanged();renderGrow()});
+
+/* ===== 振り返り（様式A-4・A-5・E-2） =====
+   保存先はサーバーの records タブ（1件1行）。キー：月 m:YYYY-MM／期 p:期の初日／年 y:年度／指導者の自己評価 s:その日 */
+const isRvKey=k=>/^[a-z]{1,3}:/.test(String(k))||+String(k).slice(0,4)>=9000;
+const rvKey={m:ym=>'m:'+ym,p:from=>'p:'+from,y:sy=>'y:'+sy,s:d=>'s:'+d};
+const seasonOf=s=>{const y=+s.slice(0,4),m=+s.slice(5,7);return m>=4?y:y-1};
+const RVF={
+ m:[['変わったこと',[['act','重点テーマで変わった行動','例：ドリブルで止まらずに抜く場面が増えた'],['ind','何人かに共通する成長と課題','名前は書かず、段階（導入・基礎・発展）で'],['diff','個人差への対応','例：導入の段は条件をゆるめて回数を増やした'],['team','チームの変化','攻守・判断・協働・切り替え'],['design','練習設計','効いた課題と、直したところ'],['game','試合との接続','試合で出た行動']]],
+   ['次へ',[['keep','続けること',''],['drop','いったん外してよいこと',''],['new','新しく優先する課題',''],['gfix','試合の組み方の修正','例：練習試合を月1回から2回に'],['load','負荷・休養の修正','チーム全体の量・強度・休みの入れ方'],['next','次の重点','続ける・変える・足すこと']]]],
+ y:[['1年の変化',[['goal','年間の育成目標に対する変化',''],['abil','能力領域ごとの成果と課題','第3章の領域（身体・技術・判断・感情・協働・自己管理）'],['ofdf','オフェンス・ディフェンス・ゲーム理解の変化',''],['newp','初心者・途中入団の子の進み方','名前は書かず、全体として'],['play','出場機会と役割の偏り',''],['games','練習試合と公式戦の使い方','']]],
+   ['体制と次年度',[['staff','指導者の体制と情報共有',''],['parents','保護者との共有',''],['keepP','次の年度に残す原則',''],['change','次の年度に変える運用','']]]]};
+const RVS=[['obs','説明より観察を優先できた'],['ans','答えを与えすぎずに待てた'],['all','全員に試す機会をつくれた'],['bias','特定の選手への先入観なしで見られた'],['fail','失敗を選手だけの問題にしなかった']];
+const RVS3=['できた','少し','できなかった'];
+const C2CHK=['安全','準備','試合の強度','組み合わせ','学びになるか'];
+const rvGet=k=>S.rv[k]&&S.rv[k].review||null;
+function rvObj(k,base){return S.rv[k]||(S.rv[k]={date:k,review:base,rev:0})}
+function rvSet(k,base,path,val){const o=rvObj(k,base),r=o.review;let t=r;for(let i=0;i<path.length-1;i++)t=t[path[i]]=t[path[i]]||{};t[path[path.length-1]]=val;
+  (S.rvPend[k]=S.rvPend[k]||{base,ch:{}}).ch[path.join('\u0001')]=val;S.rvdirty=true;sync('busy','未保存');clearTimeout(S.rvtimer);S.rvtimer=setTimeout(rvSave,1200)}
+function rvApply(o,ch){const r=o.review=o.review||{};Object.entries(ch).forEach(([p,v])=>{const a=p.split('\u0001');let t=r;for(let i=0;i<a.length-1;i++)t=t[a[i]]=t[a[i]]||{};t[a[a.length-1]]=v})}
+async function rvSave(){
+  if(S.rvsaving){clearTimeout(S.rvtimer);S.rvtimer=setTimeout(rvSave,800);return}
+  const ks=Object.keys(S.rvPend);if(!ks.length){S.rvdirty=false;return}
+  S.rvsaving=true;sync('busy','保存中…');let ng=false;
+  for(const k of ks){const pend=S.rvPend[k];delete S.rvPend[k];let o=rvObj(k,pend.base),tries=0;
+    try{while(true){const j=await api('saveRecord',{key:k,data:o.review,baseRev:o.rev||0});
+        if(j.ok){o.rev=j.rev;o.by=S.by;break}
+        if(j.error==='conflict'&&tries++<3){const c=j.current;o=S.rv[k]={date:k,review:c&&c.data||JSON.parse(JSON.stringify(pend.base)),rev:c?c.rev:0,by:c&&c.by};rvApply(o,pend.ch);continue}
+        throw j}}
+    catch(e){ng=true;const p=S.rvPend[k]=S.rvPend[k]||{base:pend.base,ch:{}};p.ch=Object.assign({},pend.ch,p.ch)}}
+  S.rvsaving=false;ls.set('cr.rvpend',JSON.stringify(S.rvPend));
+  if(ng){S.rvdirty=true;sync('warn','圏外・端末に保存');clearTimeout(S.rvtimer);S.rvtimer=setTimeout(rvSave,5000)}
+  else if(Object.keys(S.rvPend).length){clearTimeout(S.rvtimer);S.rvtimer=setTimeout(rvSave,800)}
+  else{S.rvdirty=false;ls.del('cr.rvpend');sync('','保存済み '+new Date().toTimeString().slice(0,5))}}
+/* 材料：その期間の練習・試合の振り返りを集める */
+function rvRange(from,to){const ks=Object.keys(S.plans).filter(k=>k>=from&&k<=to&&k<=ymd(new Date())).sort();
+  const pr=ks.filter(k=>!isGame(S.plans[k])&&S.plans[k].blocks.length&&S.plans[k].status!=='cancel'),gm=ks.filter(k=>isGame(S.plans[k]));
+  const lines=[];ks.forEach(k=>{const p=S.plans[k],r=p.review||{},d=parse(k),dl=`${d.getMonth()+1}/${d.getDate()}`;
+    if(isGame(p)){[['fixNext','次の試合まで'],['carry','大会のあとへ'],['hand','次の指導者へ']].forEach(([f,n])=>{if(r[f])lines.push([dl,'試合・'+n,r[f]])})}
+    else if(p.status!=='cancel'){[['good','ひとこと'],['issue','仮説'],['next','次回変える'],['hand','次の指導者へ']].forEach(([f,n])=>{if(r[f])lines.push([dl,n,r[f]])})}});
+  return {n:pr.length,min:pr.reduce((a,k)=>a+total(S.plans[k]),0),g:gm.length,lines}}
+function rvMatHTML(m,extra){return `<details class="sec"${m.lines.length||extra?'':''}><summary style="font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center">材料：練習${m.n}回・${Math.round(m.min/6)/10}時間${m.g?`・試合${m.g}`:''}（振り返り${m.lines.length}件）</summary>
+  ${extra||''}${m.lines.length?`<div class="nextl" style="margin:6px 0 0">${m.lines.map(([d,n,t])=>`<div style="grid-template-columns:3.4em minmax(0,1fr)"><b class="num">${esc(d)}</b><span><small class="note">${esc(n)}</small><br>${esc(t)}</span></div>`).join('')}</div>`:'<p class="note">この期間の練習・試合の振り返りは、まだありません。</p>'}</details>`}
+const lastDay=ym=>{const d=new Date(+ym.slice(0,4),+ym.slice(5,7),0);return ymd(d)};
+function monthFocus(ym){const ms=YPLAN.months.filter(m=>m.from.slice(0,7)===ym);if(ms.length)return ms.map(m=>m.focus).join('／');const g=S.config.goals&&S.config.goals.month;return ym===ymd(new Date()).slice(0,7)&&g&&g.title?g.title:''}
+function rvFields(type,r,k,base){return RVF[type].map(([h,fs])=>`<h3 style="margin:16px 0 0;font-size:15px">${esc(h)}</h3>${fs.map(([f,l,ph])=>`<label class="f" for="rv-${f}">${esc(l)}</label><textarea id="rv-${f}" data-rvf="${f}" placeholder="${esc(ph)}" style="min-height:54px">${esc(r.f&&r.f[f])}</textarea>`).join('')}`).join('')}
+function rvForm(k,base,head,mat){const r=rvGet(k)||base;
+  sheet(`<div class="sh-h"><h2>${esc(head.title)}</h2><button class="ib" data-x aria-label="閉じる">×</button></div>
+   ${head.focus?`<div class="card" style="background:var(--card2);box-shadow:none"><div class="eyebrow">${esc(head.flabel||'重点')}</div><p style="margin:2px 0 0;font-weight:700">${esc(head.focus)}</p></div>`:''}
+   ${mat}
+   ${rvFields(base.t==='y'?'y':'m',r,k,base)}
+   <p class="note" style="margin-top:10px">選手の名前や体のこと（けが・体調）は書かないでください。書くと自動で保存されます。${S.rv[k]&&S.rv[k].by?`最終更新：${esc(S.rv[k].by)}`:''}</p>`,
+  el=>el.addEventListener('input',e=>{const t=e.target;if(!t.dataset.rvf)return;rvSet(k,base,['f',t.dataset.rvf],t.value.slice(0,400))}),true,()=>renderGrow())}
+function rvMonth(ym){const k=rvKey.m(ym),m=rvRange(ym+'-01',lastDay(ym));rvForm(k,{t:'m',k:ym,f:{}},{title:`${+ym.slice(5,7)}月の振り返り`,focus:monthFocus(ym),flabel:'今月の重点'},rvMatHTML(m))}
+function rvPeriod(p){const k=rvKey.p(p.from),m=rvRange(p.from,p.to);
+  const mr=YPLAN.months.filter(x=>x.from>=p.from&&x.to<=p.to).map(x=>x.from.slice(0,7)).filter((v,i,a)=>a.indexOf(v)===i).map(ym=>[ym,rvGet(rvKey.m(ym))]).filter(x=>x[1]&&x[1].f&&x[1].f.next);
+  const ex=mr.length?`<div class="nextl" style="margin:6px 0 8px">${mr.map(([ym,r])=>`<div style="grid-template-columns:3.4em minmax(0,1fr)"><b>${+ym.slice(5,7)}月</b><span><small class="note">月の振り返り・次の重点</small><br>${esc(r.f.next)}</span></div>`).join('')}</div>`:'';
+  rvForm(k,{t:'p',k:p.from,f:{}},{title:`${p.name}の振り返り`,focus:p.main,flabel:'この期の主目標'},rvMatHTML(m,ex))}
+function rvYear(sy){const k=rvKey.y(sy),from=`${sy}-04-01`,to=`${sy+1}-03-31`,m=rvRange(from,to);
+  const mr=[];for(let i=0;i<12;i++){const d=new Date(sy,3+i,1),ym=ymd(d).slice(0,7),r=rvGet(rvKey.m(ym));if(r&&r.f&&r.f.next)mr.push([ym,r.f.next])}
+  const yc=YPLAN.periods.some(p=>p.from>=from&&p.to<=to)?`<div class="nextl" style="margin:6px 0 8px">${YPLAN.year.counts.map(x=>`<div style="grid-template-columns:minmax(0,1fr)"><span><small class="note">1年で数える目標</small><br>${esc(x)}</span></div>`).join('')}</div>`:'';
+  const ex=yc+(mr.length?`<div class="nextl" style="margin:6px 0 8px">${mr.map(([ym,t])=>`<div style="grid-template-columns:3.4em minmax(0,1fr)"><b>${+ym.slice(5,7)}月</b><span><small class="note">月の振り返り・次の重点</small><br>${esc(t)}</span></div>`).join('')}</div>`:'');
+  rvForm(k,{t:'y',k:String(sy),f:{}},{title:`${sy}年度の振り返り`,focus:YPLAN.periods.some(p=>p.from>=from&&p.to<=to)?YPLAN.name:'',flabel:'年間計画'},rvMatHTML(m,ex))}
+function rvSelf(date){const k=rvKey.s(date),base={t:'s',k:date,c:{}},me=S.by||'名前なし';
+  const draw=()=>{const r=rvGet(k)||base,c=(r.c&&r.c[me])||{};return `<div class="sh-h"><h2>指導者の自己評価</h2><button class="ib" data-x aria-label="閉じる">×</button></div>
+   <p class="sub">${esc(fmtDate(date))}・${esc(me)}さん。自分の関わり方を見直すためのものです。チームのコーチ全員が読めます。</p>
+   <label class="f" for="rs-aim">選手に何を学ばせようとしたか</label><textarea id="rs-aim" data-rsf="aim" rows="1">${esc(c.aim)}</textarea>
+   ${RVS.map(([f,l])=>`<label class="f">${esc(l)}</label><div class="seg sm" role="group">${RVS3.map(o=>`<button data-rss="${f}" data-v="${esc(o)}" aria-pressed="${c[f]===o}">${esc(o)}</button>`).join('')}</div>`).join('')}
+   <label class="f" for="rs-chg">次回、自分の関わり方を一つ変えるなら</label><textarea id="rs-chg" data-rsf="chg" rows="1">${esc(c.chg)}</textarea>
+   <p class="note" style="margin-top:10px">選手の名前は書かないでください。書くと自動で保存されます。</p>`};
+  sheet(draw(),el=>{el.addEventListener('input',e=>{const t=e.target;if(!t.dataset.rsf)return;rvSet(k,base,['c',me,t.dataset.rsf],t.value.slice(0,300))});
+   el.addEventListener('click',e=>{const b=e.target.closest('[data-rss]');if(!b)return;const r=rvGet(k)||base,c=(r.c&&r.c[me])||{},f=b.dataset.rss;rvSet(k,base,['c',me,f],c[f]===b.dataset.v?'':b.dataset.v);
+    $$(`[data-rss="${f}"]`,el).forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.v===(rvGet(k).c[me][f]))))})},true,()=>renderGrow())}
+function renderReview(){const today=ymd(new Date()),cur=seasonOf(today);
+  const seasons=[...new Set([cur,...Object.values(S.rv).map(o=>o.review&&o.review.k?seasonOf(o.review.k.length===4?o.review.k+'-04-01':o.review.k.length===7?o.review.k+'-01':o.review.k):cur)])].sort((a,b)=>b-a);
+  const sy=S.rvy&&seasons.includes(S.rvy)?S.rvy:cur,from=`${sy}-04-01`,to=`${sy+1}-03-31`;
+  const mons=[];for(let i=11;i>=0;i--){const ym=ymd(new Date(sy,3+i,1)).slice(0,7);if(ym>today.slice(0,7))continue;
+    const has=Object.keys(S.plans).some(k=>k.startsWith(ym)&&(S.plans[k].blocks.length||isGame(S.plans[k])));
+    if(has||rvGet(rvKey.m(ym))||ym===today.slice(0,7))mons.push(ym)}
+  const per=YPLAN.periods.filter(p=>p.from>=from&&p.to<=to&&p.from<=today).reverse();
+  const st=k=>{const o=S.rv[k],r=o&&o.review,n=r?Object.values(r.f||{}).filter(Boolean).length:0;return n?`<span class="note" style="color:var(--paint2);font-weight:700">記入済み${o.by?'・'+esc(o.by):''}</span>`:'<span class="note">まだ</span>'};
+  const row=(attr,lab,sub,k)=>`<button class="lrow" ${attr} style="grid-template-columns:4.6em minmax(0,1fr) auto"><span class="d" style="font-weight:900">${lab}</span><span>${sub?`<span class="note" style="display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(sub)}</span>`:''}${st(k)}</span><span class="note" aria-hidden="true">›</span></button>`;
+  const selfKs=Object.keys(S.rv).filter(k=>{const r=rvGet(k);return r&&r.t==='s'&&r.k>=from&&r.k<=to}).sort().reverse();
+  const selfRows=selfKs.flatMap(k=>{const r=rvGet(k);return Object.entries(r.c||{}).filter(([n,c])=>Object.values(c).some(Boolean)).map(([n,c])=>{const d=parse(r.k);
+    return `<div class="card" style="padding:10px 12px"><div style="display:flex;gap:8px;align-items:baseline"><b class="num">${d.getMonth()+1}/${d.getDate()}</b><span class="note">${WD[d.getDay()]}曜・${esc(n)}</span>${n===S.by?`<button class="btn ghost sm" data-rvself="${esc(r.k)}" style="margin-left:auto;min-height:32px">直す</button>`:''}</div>
+     ${c.aim?`<p style="margin:4px 0 0">${esc(c.aim)}</p>`:''}<p class="note" style="margin:4px 0 0">${RVS.filter(([f])=>c[f]).map(([f,l])=>`${esc(l)}：<b>${esc(c[f])}</b>`).join('　')}</p>${c.chg?`<p style="margin:4px 0 0"><span class="note">次に変える：</span>${esc(c.chg)}</p>`:''}</div>`})});
+  return `<h1>振り返り</h1><p class="sub">月・期・年の振り返りと、指導者の自己評価です。選手の名前や体のこと（けが・体調）は書きません。</p>
+  ${seasons.length>1?`<div class="chips" style="margin-top:10px">${seasons.map(y=>`<button class="chip" data-rvy="${y}" aria-pressed="${y===sy}">${y}年度</button>`).join('')}</div>`:''}
+  <h2 style="margin:22px 0 4px">月の振り返り</h2><p class="sub" style="margin-bottom:8px">月末に10分。開くと、その月の練習・試合の振り返りが「材料」に集まっています。</p>
+  <div class="list">${mons.map(ym=>row(`data-rvm="${ym}"`,`${+ym.slice(5,7)}月`,monthFocus(ym),rvKey.m(ym))).join('')}</div>
+  <h2 style="margin:22px 0 4px">期末の振り返り</h2>
+  ${per.length?`<div class="list" style="margin-top:8px">${per.map(p=>row(`data-rvp="${p.from}"`,esc(p.name.replace(/[（(].*$/,'').replace(/\s.*$/,'')),p.name,rvKey.p(p.from))).join('')}</div>`:'<p class="note">年間計画の期が始まると、ここに出ます。</p>'}
+  <h2 style="margin:22px 0 4px">1年の振り返り</h2><p class="sub" style="margin-bottom:8px">年度末（3月）に。月の振り返りの「次の重点」が材料に並びます。</p>
+  <div class="list">${row(`data-rvyr="${sy}"`,`${sy}年度`,'4月〜3月',rvKey.y(sy))}</div>
+  <h2 style="margin:22px 0 4px">指導者の自己評価</h2><p class="sub" style="margin-bottom:8px">練習のあとに1分。自分の関わり方を見直すためのものです。チームのコーチ全員が読めます。</p>
+  <div class="acts" style="margin-top:0"><button class="btn ball" data-rvself="${today}">＋ 今日の自己評価を書く</button></div>
+  <div class="stack" style="margin-top:10px">${selfRows.join('')||'<p class="note">まだありません。</p>'}</div>`}
+/* 試合カード：様式C-2（公式戦のときだけ。名前・背番号・体のことは書かない） */
+function c2HTML(d){const r=d.review,on=new Set(String(r.c2chk||'').split('|').filter(Boolean));return `
+  <div class="card review" style="margin-top:14px"><h2>登録・出場の検討（大会前）</h2><p class="sub">チーム全体の考え方を書きます。選手名・背番号・体のことは書きません。</p>
+   <div class="rules"><p>登録しても出場時間の保証ではありません。出場時間が少ないことを罰にしません。【様式C-2】</p></div>
+   <label class="f">確かめた順番（安全→準備→試合の強度→組み合わせ→学び）</label><div class="chips">${C2CHK.map((c,i)=>`<button class="chip" data-act="rvtog" data-k="c2chk" data-v="${esc(c)}" aria-pressed="${on.has(c)}">${on.has(c)?'✓ ':''}${i+1} ${esc(c)}</button>`).join('')}</div>
+   <label class="f" for="c2r">登録・ベンチ入り・出場をどう分けて決めるか</label><textarea id="c2r" data-rv="c2reg" placeholder="例：登録12人。ベンチは全員。出場は役割ごとに回す">${esc(r.c2reg)}</textarea>
+   <label class="f" for="c2o">想定する役割と組み合わせ</label><textarea id="c2o" data-rv="c2role" placeholder="例：各Qに運べる子を1人。初めて出る子は経験のある2人と組む">${esc(r.c2role)}</textarea>
+   <label class="f" for="c2i">この大会の強度で気をつけること</label><textarea id="c2i" data-rv="c2int" placeholder="例：相手のプレスが強い。運びが不安な組み合わせは後半に">${esc(r.c2int)}</textarea>
+   <label class="f" for="c2n">出場が少ない子の次の機会</label><textarea id="c2n" data-rv="c2next" rows="1" placeholder="例：1月の練習試合で長く出る">${esc(r.c2next)}</textarea></div>`}
 
 /* ===== コート図（作成・再生） ===== */
 const COURT=`<g fill="none" stroke="currentColor" stroke-width=".8" opacity=".55"><rect x="4" y="4" width="142" height="132"/><path d="M4 136h142"/><path d="M50.5 4v58h49V4"/><circle cx="75" cy="62" r="18"/><path d="M66 12h18"/><circle cx="75" cy="16" r="2.4"/><path d="M57 136a18 18 0 0 1 36 0"/></g>`;
@@ -1003,21 +1113,22 @@ let tt;function toast(m){let t=$('.toast');if(!t){t=document.createElement('div'
 $('#menu').addEventListener('click',()=>sheet(`<div class="sh-h"><h2>設定</h2><button class="ib" data-x aria-label="閉じる">×</button></div><p>入室中の呼び名：<b>${esc(S.by)}</b></p><p class="note">変更は自動で保存され、スプレッドシートの変更履歴（log）に前の内容が残ります。</p>
   <div class="acts"><button class="btn ghost" data-re>最新の内容を読み込む</button><button class="btn danger" data-out>退室する</button></div>`,
   el=>el.addEventListener('click',e=>{if(e.target.closest('[data-out]')){closeSheet();logout()}if(e.target.closest('[data-re]')){closeSheet();loadAll()}})));
-function logout(msg){ls.del('cr.pass');ls.del('cr.cache');ls.del('cr.pending');S.pass='';$('#app').classList.add('hide');$('#login').classList.remove('hide');$('#lerr').textContent=msg||'';$('#ln').value=S.by}
+function logout(msg){ls.del('cr.pass');ls.del('cr.cache');ls.del('cr.pending');ls.del('cr.rvpend');S.rvPend={};S.pass='';$('#app').classList.add('hide');$('#login').classList.remove('hide');$('#lerr').textContent=msg||'';$('#ln').value=S.by}
 $('#lf').addEventListener('submit',async e=>{e.preventDefault();const b=$('#lbtn');b.disabled=true;b.textContent='確認中…';$('#lerr').textContent='';S.pass=$('#lp').value;S.by=$('#ln').value.trim();
   try{await api('ping');ls.set('cr.pass',S.pass);ls.set('cr.by',S.by);enter()}catch(er){$('#lerr').textContent=er&&er.error==='bad_pass'?'合言葉が違います':(er&&er.error==='no_api'?'接続先が設定されていません':'接続できません。電波を確認してください')}
   b.disabled=false;b.textContent='入室する'});
 async function enter(){$('#login').classList.add('hide');$('#app').classList.remove('hide');
-  try{const c=JSON.parse(ls.get('cr.cache')||'null');if(c){S.drills=c.drills||[];S.plans=c.plans||{};S.config=Object.assign({goals:{},schedule:{}},c.config||{})}}catch(e){}
+  try{const c=JSON.parse(ls.get('cr.cache')||'null');if(c){S.drills=c.drills||[];S.plans=c.plans||{};S.rv=c.rv||{};Object.keys(S.plans).filter(isRvKey).forEach(k=>delete S.plans[k]);Object.keys(S.rv).filter(k=>!/^[a-z]{1,3}:/.test(k)).forEach(k=>delete S.rv[k]);S.config=Object.assign({goals:{},schedule:{}},c.config||{})}}catch(e){}
+  try{S.rvPend=JSON.parse(ls.get('cr.rvpend')||'{}')||{};if(Object.keys(S.rvPend).length){S.rvdirty=true;S.rvtimer=setTimeout(rvSave,1500)}}catch(e){S.rvPend={}}
   takeDraft();
   try{const pd=JSON.parse(ls.get('cr.pending')||'null');if(pd&&pd.date){S.cur=pd.date;S.draft=pd;S.grp=pd._g==='U8'?'U8':'U12';S.draft.review=S.draft.review||{};S.dirty=true;S.timer=setTimeout(save,1500)}}catch(e){}
   render();sync('busy','読み込み中…');await loadAll()}
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 addEventListener('online',()=>{if(S.pass){if(S.dirty)save();else loadAll(true)}});
 setInterval(()=>{if(S.pass&&S.tab==='plan'&&S.draft&&S.draft.date===ymd(new Date())&&!isTyping()&&!drag&&!$('#layer').innerHTML)renderPlan()},60000);
-setInterval(()=>{if(S.pass&&document.visibilityState==='visible'&&!S.dirty&&!S.cdirty&&!S.saving&&!drag&&!$('#layer').innerHTML)loadAll(true)},30000);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){if(S.dirty){clearTimeout(S.timer);save()}if(S.cdirty){clearTimeout(S.ctimer);saveConfig()}}});
-addEventListener('beforeunload',e=>{if(S.dirty||S.cdirty)e.preventDefault()});
+setInterval(()=>{if(S.pass&&document.visibilityState==='visible'&&!S.dirty&&!S.cdirty&&!S.saving&&!S.rvdirty&&!S.rvsaving&&!drag&&!$('#layer').innerHTML)loadAll(true)},30000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){if(S.rvdirty){clearTimeout(S.rvtimer);rvSave()}if(S.dirty){clearTimeout(S.timer);save()}if(S.cdirty){clearTimeout(S.ctimer);saveConfig()}}});
+addEventListener('beforeunload',e=>{if(S.dirty||S.cdirty||S.rvdirty)e.preventDefault()});
 if(location.hostname==='localhost')window.__cr={S,goDate,ymd,fitTemplate,uid,changed};
 if(S.pass)enter();else{$('#login').classList.remove('hide');$('#ln').value=S.by}
 }
