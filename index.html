@@ -358,9 +358,10 @@ const isTyping=()=>{const a=document.activeElement;return a&&/INPUT|TEXTAREA|SEL
 async function loadAll(silent){
   try{
     const j=await api('load');
-    j.drills.forEach(x=>{if(x.cat==='アップ・体幹'||x.cat==='身体操作')x.cat='アップ・身体操作'});S.drills=j.drills.sort((a,b)=>(CATS.indexOf(a.cat)-CATS.indexOf(b.cat))||String(a.id).localeCompare(b.id,'ja',{numeric:true}));
+    j.drills.forEach(x=>{if(x.cat==='アップ・体幹'||x.cat==='身体操作')x.cat='アップ・身体操作'});S.drills=j.drills;
     S.plans={};j.plans.forEach(p=>{if(!isRvKey(p.date))S.plans[p.date]=p});const rv={};(j.records||[]).forEach(x=>{rv[x.key]={date:x.key,review:x.data||{},rev:x.rev||0,by:x.by,updatedAt:x.updatedAt}});S.rv=rv;Object.entries(S.rvPend).forEach(([k,q])=>rvApply(rvObj(k,JSON.parse(JSON.stringify(q.base))),q.ch));
     if(!S.cdirty) S.config=Object.assign({goals:{},schedule:{}},j.config||{});
+    dsort();
     if(!S.dirty&&!S.saving) takeDraft();
     if(!silent||!isTyping()) render();
     if(!S.dirty&&!S.cdirty) sync('','保存済み');
@@ -421,6 +422,9 @@ $('nav.tabs').addEventListener('click',e=>{const t=e.target.closest('button');if
 const LV={A:['基礎','#8b9197'],B:['反応・条件','#e0a11b'],C:['判断','#1f9d6b']};
 const JCATS=['1対1OF','1対1DF','少人数OF','少人数DF','判断・トランジション'];
 const lvOf=x=>x&&(LV[x.lv]?x.lv:JCATS.includes(x.cat)?'C':'A');
+/* 棚の標準の並び：分類 → 段階（基礎→反応・条件→判断）→ 易しい順（config.dEase 1〜5、無ければ3）→ 番号 */
+const easeOf=x=>+((S.config&&S.config.dEase||{})[x.id])||3;
+function dsort(){S.drills.sort((a,b)=>(CATS.indexOf(a.cat)-CATS.indexOf(b.cat))||lvOf(a).localeCompare(lvOf(b))||(easeOf(a)-easeOf(b))||String(a.id).localeCompare(b.id,'ja',{numeric:true}))}
 const lvTag=x=>{const l=lvOf(x);return `<span class="lv" style="--l:${LV[l][1]}">${LV[l][0]}</span>`};
 function lvMix(d){const m={A:0,B:0,C:0};for(const b of d.blocks)for(const it of b.items){if(it.skip)continue;const dr=S.drills.find(x=>x.id===it.d);if(dr)m[lvOf(dr)]+=(+it.min||0)}return m}
 function lvBar(d){const m=lvMix(d),t=m.A+m.B+m.C;if(!t)return '';return `<div class="lvbar" title="ドリルの中身">${['C','B','A'].map(k=>m[k]?`<i style="flex:${m[k]};background:${LV[k][1]}"></i>`:'').join('')}</div><div class="lvt">${['C','B','A'].map(k=>`<span style="--l:${LV[k][1]}">${LV[k][0]} ${m[k]}分</span>`).join('')}<b>判断 ${Math.round(m.C/t*100)}%</b></div>`}
@@ -774,7 +778,7 @@ function drillForm(x){const v=x||{cat:CATS[0],points:[]};
    <div class="err" id="dferr" style="color:var(--ball)"></div><div class="acts"><button class="btn ball" data-sv>保存する</button></div>`,
   el=>el.addEventListener('click',async ev=>{if(!ev.target.closest('[data-sv]'))return;const g=k=>$('#df-'+k,el).value.trim(),name=g('name');if(!name){$('#dferr').textContent='ドリル名を入れてください';return}
     const o={...(x||{}),id:x?x.id:'my-'+uid(),name,cat:g('cat'),purpose:g('purpose'),players:g('players'),court:g('court'),method:g('method'),reads:g('reads'),points:g('points').split('\n').map(s=>s.trim()).filter(Boolean),simpler:g('simpler'),advance:g('advance'),judge:g('judge'),lv:g('lv'),u8:!!g('u8'),connect:g('connect'),url:/^https:\/\//.test(g('url'))?g('url'):'',src:x?x.src:'自作（'+S.by+'）'};
-    ev.target.disabled=true;try{await api('saveDrill',{drill:o});const k=S.drills.findIndex(y=>y.id===o.id);if(k>=0)S.drills[k]=o;else S.drills.push(o);closeSheet();renderDrills();toast('保存しました')}
+    ev.target.disabled=true;try{await api('saveDrill',{drill:o});const k=S.drills.findIndex(y=>y.id===o.id);if(k>=0)S.drills[k]=o;else S.drills.push(o);dsort();closeSheet();renderDrills();toast('保存しました')}
     catch(er){ev.target.disabled=false;$('#dferr').textContent='保存できませんでした。通信を確認してください。'}}))}
 
 /* ===== 育成計画 ===== */
@@ -1118,7 +1122,7 @@ $('#lf').addEventListener('submit',async e=>{e.preventDefault();const b=$('#lbtn
   try{await api('ping');ls.set('cr.pass',S.pass);ls.set('cr.by',S.by);enter()}catch(er){$('#lerr').textContent=er&&er.error==='bad_pass'?'合言葉が違います':(er&&er.error==='no_api'?'接続先が設定されていません':'接続できません。電波を確認してください')}
   b.disabled=false;b.textContent='入室する'});
 async function enter(){$('#login').classList.add('hide');$('#app').classList.remove('hide');
-  try{const c=JSON.parse(ls.get('cr.cache')||'null');if(c){S.drills=c.drills||[];S.drills.forEach(x=>{if(x.cat==='アップ・体幹'||x.cat==='身体操作')x.cat='アップ・身体操作'});S.plans=c.plans||{};S.rv=c.rv||{};Object.keys(S.plans).filter(isRvKey).forEach(k=>delete S.plans[k]);Object.keys(S.rv).filter(k=>!/^[a-z]{1,3}:/.test(k)).forEach(k=>delete S.rv[k]);S.config=Object.assign({goals:{},schedule:{}},c.config||{})}}catch(e){}
+  try{const c=JSON.parse(ls.get('cr.cache')||'null');if(c){S.drills=c.drills||[];S.drills.forEach(x=>{if(x.cat==='アップ・体幹'||x.cat==='身体操作')x.cat='アップ・身体操作'});S.plans=c.plans||{};S.rv=c.rv||{};Object.keys(S.plans).filter(isRvKey).forEach(k=>delete S.plans[k]);Object.keys(S.rv).filter(k=>!/^[a-z]{1,3}:/.test(k)).forEach(k=>delete S.rv[k]);S.config=Object.assign({goals:{},schedule:{}},c.config||{});dsort()}}catch(e){}
   try{S.rvPend=JSON.parse(ls.get('cr.rvpend')||'{}')||{};if(Object.keys(S.rvPend).length){S.rvdirty=true;S.rvtimer=setTimeout(rvSave,1500)}}catch(e){S.rvPend={}}
   takeDraft();
   try{const pd=JSON.parse(ls.get('cr.pending')||'null');if(pd&&pd.date){S.cur=pd.date;S.draft=pd;S.grp=pd._g==='U8'?'U8':'U12';S.draft.review=S.draft.review||{};S.dirty=true;S.timer=setTimeout(save,1500)}}catch(e){}
