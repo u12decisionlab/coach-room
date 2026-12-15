@@ -320,8 +320,8 @@ const BLOCKS = [
   {name:'ゲーム',c:'#ed5acd',min:20},{name:'クールダウン',c:'#8fa3a6',min:5},
   {name:'コーディネーション',c:'#e8a317',min:10},{name:'スキル＋判断',c:'#ff6a2b',min:25},{name:'1対1・少人数',c:'#7a4fe0',min:25},{name:'ふりかえり',c:'#8fa3a6',min:5},{name:'休憩・水分',c:'#b9c7c9',min:10},{name:'ダウン＋ふりかえり',c:'#8fa3a6',min:5},
   {name:'あそび',c:'#f08a24',min:15},{name:'ボール慣れ',c:'#ff6a2b',min:15},{name:'うごきづくり',c:'#17a589',min:10}];
-const CATS = ['あそび','アップ・体幹','コーディネーション','身体操作','ハンドリング','ドリブル','シュート','パス','1対1OF','1対1DF','少人数OF','少人数DF','リバウンド','判断・トランジション'];
-const CAT2BLK = {'あそび':'あそび','アップ・体幹':'アップ','コーディネーション':'アップ','身体操作':'アップ','ハンドリング':'ハンドリング','ドリブル':'ハンドリング','シュート':'シューティング','パス':'パス','1対1OF':'対人','1対1DF':'対人','リバウンド':'対人','少人数OF':'少人数','少人数DF':'少人数','判断・トランジション':'ゲーム'};
+const CATS = ['あそび','アップ・身体操作','コーディネーション','ハンドリング','ドリブル','シュート','パス','1対1OF','1対1DF','少人数OF','少人数DF','リバウンド','判断・トランジション'];
+const CAT2BLK = {'あそび':'あそび','アップ・身体操作':'アップ','コーディネーション':'アップ','ハンドリング':'ハンドリング','ドリブル':'ハンドリング','シュート':'シューティング','パス':'パス','1対1OF':'対人','1対1DF':'対人','リバウンド':'対人','少人数OF':'少人数','少人数DF':'少人数','判断・トランジション':'ゲーム'};
 const TEMPLATE = ['アップ','ハンドリング','シューティング','対人','ゲーム','クールダウン'];
 const TEMPLATE8 = ['あそび','うごきづくり','ボール慣れ','あそび','ゲーム'];
 const WD = ['日','月','火','水','木','金','土'];
@@ -358,7 +358,7 @@ const isTyping=()=>{const a=document.activeElement;return a&&/INPUT|TEXTAREA|SEL
 async function loadAll(silent){
   try{
     const j=await api('load');
-    S.drills=j.drills.sort((a,b)=>(CATS.indexOf(a.cat)-CATS.indexOf(b.cat))||String(a.id).localeCompare(b.id,'ja',{numeric:true}));
+    j.drills.forEach(x=>{if(x.cat==='アップ・体幹'||x.cat==='身体操作')x.cat='アップ・身体操作'});S.drills=j.drills.sort((a,b)=>(CATS.indexOf(a.cat)-CATS.indexOf(b.cat))||String(a.id).localeCompare(b.id,'ja',{numeric:true}));
     S.plans={};j.plans.forEach(p=>{if(!isRvKey(p.date))S.plans[p.date]=p});const rv={};(j.records||[]).forEach(x=>{rv[x.key]={date:x.key,review:x.data||{},rev:x.rev||0,by:x.by,updatedAt:x.updatedAt}});S.rv=rv;Object.entries(S.rvPend).forEach(([k,q])=>rvApply(rvObj(k,JSON.parse(JSON.stringify(q.base))),q.ch));
     if(!S.cdirty) S.config=Object.assign({goals:{},schedule:{}},j.config||{});
     if(!S.dirty&&!S.saving) takeDraft();
@@ -425,7 +425,7 @@ const lvTag=x=>{const l=lvOf(x);return `<span class="lv" style="--l:${LV[l][1]}"
 function lvMix(d){const m={A:0,B:0,C:0};for(const b of d.blocks)for(const it of b.items){if(it.skip)continue;const dr=S.drills.find(x=>x.id===it.d);if(dr)m[lvOf(dr)]+=(+it.min||0)}return m}
 function lvBar(d){const m=lvMix(d),t=m.A+m.B+m.C;if(!t)return '';return `<div class="lvbar" title="ドリルの中身">${['C','B','A'].map(k=>m[k]?`<i style="flex:${m[k]};background:${LV[k][1]}"></i>`:'').join('')}</div><div class="lvt">${['C','B','A'].map(k=>`<span style="--l:${LV[k][1]}">${LV[k][0]} ${m[k]}分</span>`).join('')}<b>判断 ${Math.round(m.C/t*100)}%</b></div>`}
 const ABIL=['定位','反応','リズム','バランス','変換','識別','連結'];
-const CAT_ABIL={'アップ・体幹':['バランス','連結'],'身体操作':['定位','バランス','連結'],'ハンドリング':['識別','リズム','定位'],'ドリブル':['識別','リズム','定位'],'パス':['定位','反応','識別'],'シュート':['識別','連結','バランス'],'1対1OF':['定位','変換','リズム'],'1対1DF':['反応','定位','変換','バランス'],'少人数DF':['反応','定位','変換','バランス'],'リバウンド':['定位','反応','バランス'],'少人数OF':['定位','反応','変換','識別'],'判断・トランジション':['反応','定位','連結','変換']};
+const CAT_ABIL={'アップ・身体操作':['定位','バランス','連結'],'ハンドリング':['識別','リズム','定位'],'ドリブル':['識別','リズム','定位'],'パス':['定位','反応','識別'],'シュート':['識別','連結','バランス'],'1対1OF':['定位','変換','リズム'],'1対1DF':['反応','定位','変換','バランス'],'少人数DF':['反応','定位','変換','バランス'],'リバウンド':['定位','反応','バランス'],'少人数OF':['定位','反応','変換','識別'],'判断・トランジション':['反応','定位','連結','変換']};
 const abilOf=x=>x?(x.abil&&x.abil.length?x.abil:(CAT_ABIL[x.cat]||[])):[];
 function abilRow(d){const m={};ABIL.forEach(a=>m[a]=0);let n=0;for(const b of d.blocks)for(const it of b.items){if(it.skip)continue;const dr=S.drills.find(x=>x.id===it.d);if(!dr)continue;n++;abilOf(dr).forEach(a=>{if(a in m)m[a]++})}
   if(!n)return '';return `<div class="abl" title="今日のメニューが触れる7能力">${ABIL.map(a=>`<span class="${m[a]?'':'z'}">${a}<b>${m[a]||''}</b></span>`).join('')}</div>`}
@@ -582,7 +582,7 @@ function fitTemplate(tg){const bl=((S.draft&&S.draft._g==='U8')?TEMPLATE8:TEMPLA
   bl.forEach(b=>b.min=Math.max(5,Math.round(b.min*tg/base/5)*5));let diff=tg-bl.reduce((s,b)=>s+b.min,0);
   const g=bl.find(b=>b.name==='ゲーム')||bl[bl.length-1];g.min=Math.max(5,g.min+diff);return bl}
 function addDrillTo(dr,bi,idx){const b=S.draft.blocks[bi];if(!b)return;
-  const it={id:uid(),d:dr.id,name:dr.name,min:/^w-/.test(dr.id)?1:dr.cat==='アップ・体幹'?3:(Math.min(10,Math.max(5,(+b.min||10)-inner(b)))||10),note:''};
+  const it={id:uid(),d:dr.id,name:dr.name,min:/^w-/.test(dr.id)?1:dr.cat==='アップ・身体操作'?3:(Math.min(10,Math.max(5,(+b.min||10)-inner(b)))||10),note:''};
   if(idx==null||idx>b.items.length)idx=b.items.length;b.items.splice(idx,0,it);changed();toast(`「${dr.name}」を${b.name}へ`)}
 $('#main').addEventListener('click',e=>{
   const go=e.target.closest('[data-go]');if(go&&(S.tab==='home'||S.tab==='cal')){goDate(go.dataset.go);return}
@@ -786,7 +786,7 @@ const ROAD={of:[
  ['オフボールとスペーシング',4,['少人数OF'],'ドライブコースを空け、ヘルプが出た場所を使えるか'],
  ['切り替えと少人数の協働',3,['判断・トランジション','少人数OF'],'切り替え直後に前を見て、2対1・3対2で選べるか']],
  df:[
- ['体を制御する',0,['アップ・体幹','コーディネーション','身体操作'],'動ける姿勢で止まる・向きを変えられるか'],
+ ['体を制御する',0,['アップ・身体操作','コーディネーション'],'動ける姿勢で止まる・向きを変えられるか'],
  ['リングと相手の間を守る',0,['1対1DF'],'リングへの直線を守り、抜かれても戻るか'],
  ['ボールとマークを同時に見る',0,['少人数DF'],'ボールから離れるほどリングを助ける位置にいるか'],
  ['味方と協働する（ヘルプ・戻り）',0,['少人数DF'],'誰が助け、誰が次を守るかが続くか'],
@@ -1118,7 +1118,7 @@ $('#lf').addEventListener('submit',async e=>{e.preventDefault();const b=$('#lbtn
   try{await api('ping');ls.set('cr.pass',S.pass);ls.set('cr.by',S.by);enter()}catch(er){$('#lerr').textContent=er&&er.error==='bad_pass'?'合言葉が違います':(er&&er.error==='no_api'?'接続先が設定されていません':'接続できません。電波を確認してください')}
   b.disabled=false;b.textContent='入室する'});
 async function enter(){$('#login').classList.add('hide');$('#app').classList.remove('hide');
-  try{const c=JSON.parse(ls.get('cr.cache')||'null');if(c){S.drills=c.drills||[];S.plans=c.plans||{};S.rv=c.rv||{};Object.keys(S.plans).filter(isRvKey).forEach(k=>delete S.plans[k]);Object.keys(S.rv).filter(k=>!/^[a-z]{1,3}:/.test(k)).forEach(k=>delete S.rv[k]);S.config=Object.assign({goals:{},schedule:{}},c.config||{})}}catch(e){}
+  try{const c=JSON.parse(ls.get('cr.cache')||'null');if(c){S.drills=c.drills||[];S.drills.forEach(x=>{if(x.cat==='アップ・体幹'||x.cat==='身体操作')x.cat='アップ・身体操作'});S.plans=c.plans||{};S.rv=c.rv||{};Object.keys(S.plans).filter(isRvKey).forEach(k=>delete S.plans[k]);Object.keys(S.rv).filter(k=>!/^[a-z]{1,3}:/.test(k)).forEach(k=>delete S.rv[k]);S.config=Object.assign({goals:{},schedule:{}},c.config||{})}}catch(e){}
   try{S.rvPend=JSON.parse(ls.get('cr.rvpend')||'{}')||{};if(Object.keys(S.rvPend).length){S.rvdirty=true;S.rvtimer=setTimeout(rvSave,1500)}}catch(e){S.rvPend={}}
   takeDraft();
   try{const pd=JSON.parse(ls.get('cr.pending')||'null');if(pd&&pd.date){S.cur=pd.date;S.draft=pd;S.grp=pd._g==='U8'?'U8':'U12';S.draft.review=S.draft.review||{};S.dirty=true;S.timer=setTimeout(save,1500)}}catch(e){}
