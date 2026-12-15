@@ -228,6 +228,8 @@ label.f.stg{display:flex;align-items:center;gap:6px}label.f.stg i{width:10px;hei
 .search input{padding-left:42px;border-radius:14px}
 .search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--mute)}
 .dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:8px;margin-top:8px}
+.lvx{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--mute);margin:6px 0 0}
+.dhead{grid-column:1/-1;display:flex;align-items:center;gap:8px;font:900 15px/1.3 "Zen Kaku Gothic New",sans-serif;margin:12px 0 0;padding-left:8px;border-left:4px solid var(--c)}.dhead .lv{margin:0}.dhead .note{font-weight:700}
 .dcard{background:var(--card);border-radius:12px;padding:10px 14px;border:0;text-align:left;box-shadow:var(--sh);position:relative;overflow:hidden}
 .dcard::before{content:"";position:absolute;left:0;top:0;right:0;height:5px;background:var(--c)}
 .dcard .k{font-size:12px;font-weight:700;color:var(--mute)}
@@ -429,6 +431,9 @@ const lvOf=x=>x&&(LV[x.lv]?x.lv:JCATS.includes(x.cat)?'C':'A');
 /* 棚の標準の並び：分類 → 段階（基礎→反応・条件→判断）→ 易しい順（config.dEase 1〜5、無ければ3）→ 番号 */
 const easeOf=x=>+((S.config&&S.config.dEase||{})[x.id])||3;
 function dsort(){S.drills.sort((a,b)=>(CATS.indexOf(a.cat)-CATS.indexOf(b.cat))||lvOf(a).localeCompare(lvOf(b))||(easeOf(a)-easeOf(b))||String(a.id).localeCompare(b.id,'ja',{numeric:true}))}
+const LVX={A:'型をくり返す',B:'合図・競争・当たりで動きが変わる',C:'相手や味方を見て選ぶ'};
+/* 標準の並びのときだけ、分類と段階が変わるところに見出しを入れる */
+function dHeads(l){if(S.sort)return l.map(x=>[0,x]);const key=x=>x.cat+'|'+lvOf(x),cnt={};for(const x of l)cnt[key(x)]=(cnt[key(x)]||0)+1;const out=[];let prev=null;for(const x of l){const k=key(x);if(k!==prev){out.push([1,x,cnt[k]]);prev=k}out.push([0,x])}return out}
 const lvTag=x=>{const l=lvOf(x);return `<span class="lv" style="--l:${LV[l][1]}">${LV[l][0]}</span>`};
 function lvMix(d){const m={A:0,B:0,C:0};for(const b of d.blocks)for(const it of b.items){if(it.skip)continue;const dr=S.drills.find(x=>x.id===it.d);if(dr)m[lvOf(dr)]+=(+it.min||0)}return m}
 function lvBar(d){const m=lvMix(d),t=m.A+m.B+m.C;if(!t)return '';return `<div class="lvbar" title="ドリルの中身">${['C','B','A'].map(k=>m[k]?`<i style="flex:${m[k]};background:${LV[k][1]}"></i>`:'').join('')}</div><div class="lvt">${['C','B','A'].map(k=>`<span style="--l:${LV[k][1]}">${LV[k][0]} ${m[k]}分</span>`).join('')}<b>判断 ${Math.round(m.C/t*100)}%</b></div>`}
@@ -795,13 +800,13 @@ function drillBody(x){const sec=(h,v)=>v&&(Array.isArray(v)?v.length:true)?`<div
 function renderDrills(){const q=S.q.trim().toLowerCase(),U=usage();
   let l=S.drills.filter(x=>(!S.cat||x.cat===S.cat)&&(!S.lv||lvOf(x)===S.lv)&&(!S.du8||x.u8)&&(!S.dab||abilOf(x).includes(S.dab))&&(!q||[x.name,x.purpose,x.cat,x.method,x.connect,(x.points||[]).join(' '),abilOf(x).join(' '),x.src].join(' ').toLowerCase().includes(q)));
   if(S.sort==='many')l=[...l].sort((a,b)=>(U[b.id]?.n||0)-(U[a.id]?.n||0));if(S.sort==='old')l=[...l].sort((a,b)=>(U[a.id]?.last||'').localeCompare(U[b.id]?.last||''));
-  $('#main').innerHTML=`<h1>ドリル <span class="num" style="color:var(--mute);font-size:.8em">${S.drills.length}</span></h1><p class="sub">基礎 → 反応・条件 → 判断。段階で絞れます。</p>
+  $('#main').innerHTML=`<h1>ドリル <span class="num" style="color:var(--mute);font-size:.8em">${S.drills.length}</span></h1><p class="sub">分類ごとに 基礎 → 反応・条件 → 判断 の順、その中は易しい順に並んでいます。段階で絞れます。</p><p class="lvx">${['A','B','C'].map(k=>`<span>${lvTag({lv:k})}${LVX[k]}</span>`).join('')}</p>
   <div class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input type="text" id="dq" placeholder="ドリル名・スキル・キーワードで探す" value="${esc(S.q)}"></div>
   <div class="chips"><button class="chip" data-cat="" aria-pressed="${!S.cat}">すべて</button>${CATS.map(c=>`<button class="chip" data-cat="${esc(c)}" style="--c:${catColor(c)}" aria-pressed="${S.cat===c}"><i></i>${esc(c)}</button>`).join('')}</div>
   <div class="chips" style="margin-top:6px">${['','A','B','C'].map(k=>`<button class="chip" data-lv="${k}" ${k?`style="--c:${LV[k][1]}"`:''} aria-pressed="${(S.lv||'')===k}">${k?`<i></i>${LV[k][0]}`:'段階すべて'}</button>`).join('')}<button class="chip" data-du8 style="--c:#f08a24" aria-pressed="${!!S.du8}"><i></i>低学年向き</button></div>
   <div class="chips" style="margin-top:6px">${['',...ABIL].map(a=>`<button class="chip" data-dab="${a}" aria-pressed="${(S.dab||'')===a}">${a||'7能力すべて'}</button>`).join('')}</div>
   <div style="display:flex;gap:8px;align-items:center;margin-top:8px"><span class="note" style="flex:1">${l.length}件</span><select id="dsort" aria-label="並べ方" style="width:auto;padding:7px 10px;font-size:14px"><option value="">標準</option><option value="many" ${S.sort==='many'?'selected':''}>よく使う順</option><option value="old" ${S.sort==='old'?'selected':''}>使っていない順</option></select><button class="btn sm" data-newdrill>＋ 作る</button></div>
-  <div class="dgrid">${l.map(x=>`<button class="dcard" style="--c:${catColor(x.cat)}" data-dd="${esc(x.id)}"><div class="k">${lvTag(x)}${x.u8?'<span class="lv" style="--l:#f08a24">低学年</span>':''}${esc(x.cat)}・${esc(x.players||'')}</div><div class="nm">${esc(x.name)}</div><p>${esc(x.purpose||'')}</p><div class="u">${esc(useTxt(U[x.id]))}</div></button>`).join('')}</div>`;
+  <div class="dgrid">${dHeads(l).map(([h,x,n])=>h?`<div class="dhead" style="--c:${catColor(x.cat)}">${esc(x.cat)}${lvTag(x)}<span class="note">${n}本</span></div>`:`<button class="dcard" style="--c:${catColor(x.cat)}" data-dd="${esc(x.id)}"><div class="k">${lvTag(x)}${x.u8?'<span class="lv" style="--l:#f08a24">低学年</span>':''}${esc(x.cat)}・${esc(x.players||'')}</div><div class="nm">${esc(x.name)}</div><p>${esc(x.purpose||'')}</p><div class="u">${esc(useTxt(U[x.id]))}</div></button>`).join('')}</div>`;
   $('#dq').addEventListener('input',e=>{S.q=e.target.value;const p=e.target.selectionStart;renderDrills();const n=$('#dq');n.focus();n.setSelectionRange(p,p)});
   $('#dsort').addEventListener('change',e=>{S.sort=e.target.value;renderDrills()})}
 $('#main').addEventListener('click',e=>{if(S.tab!=='drills')return;const t=e.target.closest('button');if(!t)return;
