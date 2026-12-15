@@ -162,6 +162,10 @@ body.dragitem .trash{display:block}
 /* calendar */
 .calh{display:flex;align-items:center;gap:8px;margin:6px 0 12px}
 label.f.stg{display:flex;align-items:center;gap:6px}label.f.stg i{width:10px;height:10px;border-radius:3px}
+.f13{display:flex;flex-direction:column;gap:4px;margin-top:6px}.f13>div{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.f13 small{font-size:11px;color:var(--mute);width:6.6em;flex:none}
+.f13 span{font-size:12px;font-weight:700;background:var(--card2);border-radius:6px;padding:2px 7px}.f13 span b{margin-left:4px}.f13 span.z0{background:none;box-shadow:inset 0 0 0 1.5px var(--ball);color:var(--ball)}
+.f13box{margin-top:8px;padding-top:8px;border-top:1px dashed var(--line)}.f13ng{color:var(--ball);font-weight:700}.f13ok{color:var(--mute);font-weight:700}
+.f13w .f13h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.f13w>p{margin:4px 0 0;font-size:13.5px}.f13w summary{font-weight:700;cursor:pointer;min-height:40px;display:flex;align-items:center;font-size:13.5px}
 .abl{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}.abl span{font-size:11px;font-weight:700;background:var(--card2);border-radius:6px;padding:2px 6px}.abl span b{margin-left:3px;color:var(--ball)}.abl span.z{opacity:.45;font-weight:500;text-decoration:line-through}
 .road{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;text-align:left;border:0;background:var(--card);border-radius:12px;padding:8px 10px;box-shadow:var(--sh)}
 .road .rn{font-size:22px;color:var(--mute)}.road .st{color:var(--ball);font-size:11px;margin-left:6px;letter-spacing:-1px}.road .note{font-size:12px;line-height:1.4;margin-top:1px}
@@ -532,7 +536,7 @@ function renderPlan(){
    <input type="text" id="ptitle" style="margin-top:10px;font-weight:700" placeholder="${gm?'大会名・相手（例：地区大会 1回戦）':'今日のテーマ（例：キャッチ前に守備者を見る）'}" value="${esc(d.title)}">
    ${gm?preHTML(d)+gameHTML(d)+`<label class="f" for="pmemo">メモ</label><textarea id="pmemo">${esc(d.memo)}</textarea>`:`<div class="bar" id="tl" style="background:var(--card2)">${barHTML(d)}</div>
    <div class="meter ${tg&&t>tg?'over':''}" id="mt"><span>組んだ時間 <b class="num" id="tt">${t}</b> 分</span><span>${tg?`練習時間 ${tg}分${t>tg?'・オーバー':t<tg?`・あと${tg-t}分`:'・ぴったり'}`:''}</span></div>
-   <div id="lvm">${lvBar(d)}${abilRow(d)}</div>
+   <div id="lvm">${lvBar(d)}${abilRow(d)}${f13Row(d)}</div>
    ${preHTML(d)}
    ${d.blocks.length?`<div class="blocks">${d.blocks.map((b,i)=>blockHTML(b,i)).join('')}</div>`:startHTML()}
    <div style="margin-top:16px"><div class="eyebrow" style="margin-bottom:6px">枠を追加</div><div class="chips">${BLOCKS.map(b=>`<button class="chip" data-add="${esc(b.name)}" style="--c:${b.c}"><i></i>${esc(b.name)}</button>`).join('')}<button class="chip" data-add="">＋自由な枠</button></div></div>
@@ -572,7 +576,7 @@ function blockHTML(b,i){const c=blkColor(b.name),sum=inner(b),pct=Math.min(100,b
 function itemHTML(it,i,j){return `<div class="it ${it.skip?'skip':''}" data-b="${i}" data-i="${j}"><button class="grip" data-drag="item" aria-label="つかんで移動">⠿</button>
   <button style="border:0;background:none;text-align:left;padding:0" data-open="${esc(it.d||'')}" data-b="${i}" data-i="${j}"><div class="nm">${esc(it.name)}</div><div class="nt">${it.skip?'今日はやらなかった・':''}${esc(it.note||'タップでメモ・入れ替え・詳しい内容')}</div></button>
   <div class="r"><input class="mn" type="number" inputmode="numeric" min="0" max="120" value="${+it.min||0}" data-imin="${i}-${j}" aria-label="分"><span class="note">分</span><button class="x" data-del="${i}-${j}" aria-label="外す">×</button></div></div>`}
-function updateMeters(){if(!$('#tl'))return;const d=S.draft,t=total(d),tg=span(d.start,d.end);const lm=$('#lvm');if(lm)lm.innerHTML=lvBar(d)+abilRow(d);
+function updateMeters(){if(!$('#tl'))return;const d=S.draft,t=total(d),tg=span(d.start,d.end);const lm=$('#lvm');if(lm)lm.innerHTML=lvBar(d)+abilRow(d)+f13Row(d);
   $('#tl').innerHTML=barHTML(d);$('#tt').textContent=t;$('#tgt').textContent=tg?tg+'分':'';
   const m=$('#mt');m.classList.toggle('over',!!(tg&&t>tg));m.lastElementChild.textContent=tg?`練習時間 ${tg}分${t>tg?'・オーバー':t<tg?`・あと${tg-t}分`:'・ぴったり'}`:'';
   d.blocks.forEach((b,i)=>{const el=$(`.blk[data-b="${i}"]`);if(!el)return;const sum=inner(b);el.style.setProperty('--c',blkColor(b.name));
@@ -731,8 +735,48 @@ function pastPicker(){let q='';const draw=()=>{const ks=pastKeys().filter(k=>!q|
    el.addEventListener('click',e=>{const b=e.target.closest('[data-pk]');if(!b)return;const d=S.draft,s0=S.plans[b.dataset.pk],src=(d._g==='U8'&&g8has(s0))?s0.g8:s0;closeSheet();d.blocks=JSON.parse(JSON.stringify(src.blocks));d.blocks.forEach(x=>{x.id=uid();x.items.forEach(i=>i.id=uid())});d.title=src.title||'';changed();toast(`${fmtDate(b.dataset.pk)}の練習をコピーしました`)})})}
 
 /* ===== カレンダー ===== */
+// ---- 13項目（12/14決定）：週にどれも1〜2回は入っているかを数える（表示だけ。データは変えない） ----
+const F13=[['ゴール下','ゴール下シュート'],['レイアップ','レイアップ'],['フォーム','フォーム'],['ドリブル','ドリブル'],['ハンドリング','ハンドリング'],['パス','パス'],['キャッチ','キャッチ'],['ミート','ミート'],['突き出し','突き出し'],['ピボット','ピボット'],['DF','DFのつきかた（1対1で自分で守りきる）'],['リバウンド','リバウンド・ボックスアウト'],['切り替え','切り替え']];
+const F13G=[['確率',0,3],['ミスを減らす',3,7],['足',7,10],['守りと攻撃回数',10,13]];
+// 棚のドリルごとの対応（そのドリルの主な中身だけ。番号は上のF13の順で1から）
+const F13MAP={'sh-1':[1,2,3],'sh-2':[1,2,3,7],'8-4-1':[3],'s-6167':[1,2],'s-6059':[2,4],'s-6464':[5],'s-6523':[3,1],
+ 's-1443':[5],'s-1670':[5],'s-1681':[5],'s-1782':[5],'s-1894':[5],'s-3147':[5],'s-3427':[5],'s-3661':[5],'s-6068':[4,5],'s-5578':[4,5],'s-6328':[4,5],
+ '8-3-1':[4],'8-3-3':[4],'s-4827':[4],'s-4829':[4],'s-4830':[4],'s-4831':[4],'c-47':[4],
+ '8-5-4':[6,7,8],'s-5914':[6,7,8,9,11],'m-1':[4,11],'m-3':[2,4,6],'8-8-2':[4,6],'m-5':[2,6,13],
+ '8-7-2':[11],'8-7-3':[11],'8-7-4':[11],'s-4320':[11],'8-7-5':[11,12],'s-4613':[11],'s-4876':[11],'s-5566':[11],
+ 's-3062':[12],'s-3636':[12],'s-4230':[12],'s-4288':[12,13],'8-10-3':[12,13],'8-10-5':[13],'s-4483':[13],'t-1a':[6,7,13],'t-1b':[4,6,13]};
+const F13KW=[[/ゴール下/,0],[/レイアップ/,1],[/フォーム|シューティング|スポットシュート/,2],[/ドリブル/,3],[/ハンドリング/,4],[/パス/,5],[/キャッチ/,6],[/ミート/,7],[/突き出し/,8],[/ピボット/,9],[/ボックスアウト|リバウンド/,11],[/切り替え|トランジション|速攻/,12]];
+const F13CAT={'シュート':[2],'ドリブル':[3],'ハンドリング':[4],'パス':[5],'1対1DF':[10],'リバウンド':[11],'判断・トランジション':[12]};
+const F13SKIP=/アップ|身体操作|コーディネーション/;
+function f13Of(dr,it){const s=new Set();let guess=false;
+  if(dr&&F13MAP[dr.id])F13MAP[dr.id].forEach(n=>s.add(n-1));
+  else if(dr&&!F13SKIP.test(dr.cat||'')){(F13CAT[dr.cat]||[]).forEach(n=>s.add(n));F13KW.forEach(([r,n])=>{if(r.test(dr.name||''))s.add(n)});guess=s.size>0}
+  const nt=String(it&&it.note||'');if(nt)F13KW.forEach(([r,n])=>{if(r.test(nt)&&!s.has(n)){s.add(n);guess=true}});
+  return {s,guess}}
+function f13Week(mon,dr){const c=F13.map(()=>[]);let days=0;const p0=parse(mon);
+  for(let k=0;k<7;k++){const x=new Date(p0);x.setDate(p0.getDate()+k);const ds=ymd(x);let p=(dr&&dr.date===ds)?norm(dr):S.plans[ds];
+    if(!p||p.status==='cancel')continue;const its=(p.blocks||[]).flatMap(b=>b.items||[]).filter(i=>!i.skip);if(!its.length)continue;days++;
+    const seen=F13.map(()=>[]);for(const it of its){const d=S.drills.find(z=>z.id===it.d);const {s,guess}=f13Of(d,it);s.forEach(n=>seen[n].push((d&&d.name||it.name||'')+(guess?'（推定）':'')))}
+    seen.forEach((v,n)=>{if(v.length)c[n].push({date:ds,names:[...new Set(v)]})})}
+  return {days,c,miss:c.map((v,n)=>v.length?-1:n).filter(n=>n>=0)}}
+function f13Chips(w){return `<div class="f13">${F13G.map(([g,a,b])=>`<div><small>${g}</small>${F13.slice(a,b).map((f,j)=>{const n=w.c[a+j].length;return `<span class="${n?'':'z0'}" title="${esc(f[1])}">${f[0]}<b>${n}</b></span>`}).join('')}</div>`).join('')}</div>`}
+function f13Row(d){if(!d||!d.date)return '';const mon=mondayOf(d.date),w=f13Week(mon,d);if(!w.days)return '';const e=parse(mon);e.setDate(e.getDate()+6);
+  return `<div class="f13box"><p class="note"><b>この週の13項目</b>（${parse(mon).getMonth()+1}/${parse(mon).getDate()}〜${e.getMonth()+1}/${e.getDate()}・練習${w.days}日・数字は入った日数）${w.miss.length?`　<span class="f13ng">入っていない ${w.miss.length}項目</span>`:'　<span class="f13ok">全部入っています</span>'}</p>${f13Chips(w)}</div>`}
+function renderF13(){const today=ymd(new Date()),m0=mondayOf(today);
+  const mons=[...new Set(Object.keys(S.plans).filter(k=>{const p=S.plans[k];return p&&p.status!=='cancel'&&(p.blocks||[]).some(b=>(b.items||[]).some(i=>!i.skip))}).map(mondayOf))].sort();
+  const list=S.f13all?mons:mons.filter(m=>m>=m0),ws=list.map(m=>[m,f13Week(m)]),ng=ws.filter(([,w])=>w.miss.length).length;
+  const md=s=>{const d=parse(s);return `${d.getMonth()+1}/${d.getDate()}`};
+  return `<h1>週の13項目</h1><p class="sub">13項目は毎回でなくていいので、どれも週に1〜2回は必ず入れます。数字はその週に入った日数で、0の項目は色を変えています。U12の練習だけを数え、U9グループとアップ・身体操作・コーディネーションは数えません。</p>
+  <div class="seg sm" style="margin:12px 0"><button data-f13a="" aria-pressed="${!S.f13all}">今週から</button><button data-f13a="1" aria-pressed="${!!S.f13all}">過去の週も</button></div>
+  <p class="note" style="margin-bottom:10px">${ws.length?`${ws.length}週のうち、抜けのある週は <b>${ng}週</b>`:'練習を組んだ週がまだありません。'}</p>
+  <div class="stack">${ws.map(([m,w])=>{const e=parse(m);e.setDate(e.getDate()+6);return `<div class="card f13w"><div class="f13h"><b class="num">${md(m)}（月）〜${e.getMonth()+1}/${e.getDate()}（日）</b><span class="note">練習${w.days}日</span></div>
+   <p class="${w.miss.length?'f13ng':'f13ok'}">${w.miss.length?`入っていない：${w.miss.map(n=>F13[n][0]).join('・')}`:'13項目すべて入っています'}</p>${f13Chips(w)}
+   <details class="sec"><summary>どの日のどのドリルで数えたか</summary><div class="nextl" style="margin:6px 0 0">${F13.map((f,n)=>`<div><span><b>${f[0]}</b></span><span>${w.c[n].length?w.c[n].map(x=>`${md(x.date)}（${WD[parse(x.date).getDay()]}）${x.names.map(esc).join('、')}`).join('<br>'):'<span class="f13ng">なし</span>'}</span></div>`).join('')}</div></details></div>`}).join('')}</div>
+  <p class="note" style="margin-top:12px">ドリルとの対応はアプリに入れた表で決めています。表にない新しいドリルは分類と名前から推定し、（推定）と出します。メモ欄に「ボックスアウト」「ピボット」などと書くと、その日はその項目にも数えます。</p>`}
+// ---- 13項目ここまで ----
 function renderCal(){
-  const seg=`<div class="seg" role="tablist" style="margin:4px 0 10px"><button data-cm="" aria-pressed="${!S.cm}">カレンダー</button><button data-cm="rec" aria-pressed="${S.cm==='rec'}">記録</button></div>`;
+  const seg=`<div class="seg" role="tablist" style="margin:4px 0 10px"><button data-cm="" aria-pressed="${!S.cm}">カレンダー</button><button data-cm="rec" aria-pressed="${S.cm==='rec'}">記録</button><button data-cm="f13" aria-pressed="${S.cm==='f13'}">週の13項目</button></div>`;
+  if(S.cm==='f13'){$('#main').innerHTML=seg+renderF13();return}
   if(S.cm==='rec'){$('#main').innerHTML=seg+renderRec();$('#rq').addEventListener('input',e=>{S.rq=e.target.value;const p=e.target.selectionStart;renderCal();const n=$('#rq');n.focus();n.setSelectionRange(p,p)});return}
   const base=S.month||parse(S.cur);S.month=new Date(base.getFullYear(),base.getMonth(),1);const m=S.month,first=new Date(m);first.setDate(1-m.getDay());const today=ymd(new Date());
   let cells='';for(let k=0;k<42;k++){const x=new Date(first);x.setDate(first.getDate()+k);const s=ymd(x),p=S.plans[s],sc=sched(x.getDay()).on;
@@ -742,7 +786,7 @@ function renderCal(){
   <div class="cal">${WD.map(w=>`<div class="wd">${w}</div>`).join('')}${cells}</div>
   <p class="note" style="margin-top:8px">色の帯＝練習を組んだ日　○＝曜日の練習日（育成タブで設定）</p></section></div>
   <h2 style="margin:22px 0 10px">これからの練習</h2><div class="list">${up.length?up.map(rowHTML).join(''):'<p class="note">日付をタップすると、その日の練習を組めます。</p>'}</div>`}
-$('#main').addEventListener('click',e=>{if(S.tab!=='cal')return;const c=e.target.closest('[data-cm],[data-ry]');if(c){if(c.dataset.ry)S.ry=c.dataset.ry;else S.cm=c.dataset.cm;renderCal();scrollTo(0,0);return}const t=e.target.closest('[data-mon]');if(!t)return;if(t.dataset.mon==='0'){S.month=null;S.cur=ymd(new Date())}else S.month.setMonth(S.month.getMonth()+(+t.dataset.mon));renderCal()});
+$('#main').addEventListener('click',e=>{if(S.tab!=='cal')return;const c=e.target.closest('[data-cm],[data-ry],[data-f13a]');if(c){if(c.dataset.ry)S.ry=c.dataset.ry;else if(c.dataset.f13a!==undefined)S.f13all=!!c.dataset.f13a;else S.cm=c.dataset.cm;renderCal();scrollTo(0,0);return}const t=e.target.closest('[data-mon]');if(!t)return;if(t.dataset.mon==='0'){S.month=null;S.cur=ymd(new Date())}else S.month.setMonth(S.month.getMonth()+(+t.dataset.mon));renderCal()});
 
 /* ===== ドリル ===== */
 function drillBody(x){const sec=(h,v)=>v&&(Array.isArray(v)?v.length:true)?`<div class="sec"><h3>${h}</h3>${Array.isArray(v)?`<ul>${v.map(p=>`<li>${esc(p)}</li>`).join('')}</ul>`:`<p>${esc(v)}</p>`}</div>`:'';
